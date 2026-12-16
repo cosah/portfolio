@@ -582,10 +582,18 @@
    ============================================================ */
 ::view-transition-group(hero-image) {
   overflow: clip;
-  animation-duration: 0.5s;
+  animation-duration: 0.75s;
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 ::view-transition-old(hero-image),
-::view-transition-new(hero-image) { animation-duration: 0.3s; }
+::view-transition-new(hero-image) { animation-duration: 0.45s; }
 ::view-transition-old(root),
-::view-transition-new(root) { animation-duration: 0.35s; }
+::view-transition-new(root) { animation-duration: 0.5s; }
+/* What a large card lays over its image (label, title, buttons) is its own
+   layer, kept above the travelling image. Arriving on the home page it
+   fades in with the page while the image slides in behind it; leaving, it
+   fades out quickly as the image sets off. Without this it would sit under
+   the image and pop back on top when the image lands. */
+::view-transition-group(card-content) { z-index: 1; }
+::view-transition-new(card-content) { animation-duration: 0.5s; }
+::view-transition-old(card-content) { animation-duration: 0.2s; }

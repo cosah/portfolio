@@ -500,7 +500,7 @@ function App() {
     e.preventDefault()
     const target = a.pathname + a.search + a.hash
     window.history.pushState(null, '', target)
-    showRoute(getRoute()) // sets the route and scrolls to the top
+    showRoute(getRoute()) // sets the route and places the scroll
   }
   document.addEventListener('click', onClick)
   return () => document.removeEventListener('click', onClick)
@@ -520,7 +520,9 @@ function App() {
       <ul>
         <li>The swap is instant, as before, in browsers without view transitions, when the visitor asks for reduced motion, and between pages that share no image.</li>
         <li>An image that is scrolled out of view doesn't take part: it would fly in from nowhere.</li>
+        <li>The home page reopens where it was left when you come back to it with back or forward, or from a case study by any link, so the image lands on the card you opened. Every other page opens at the top.</li>
         <li>The name is on the images only for the length of the navigation, and on one element at a time.</li>
+        <li>What a large card lays over its image (label, title, buttons) gets a second name, <code>card-content</code>, so it stays above the travelling image instead of popping back on top when the image lands.</li>
       </ul>
 
       <h2>Registering a route</h2>

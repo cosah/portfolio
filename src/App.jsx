@@ -130,6 +130,11 @@ function absoluteUrl(path) {
 // and reshapes one into the other (the CSS is at the end of layout.css).
 
 const SHARED_IMAGE_NAME = 'hero-image'
+// What a large card lays over its image (the label, title and buttons)
+// gets its own name for the same navigation. Left in the page's picture it
+// would be drawn under the travelling image and pop back on top when the
+// image lands; on its own layer it stays above the image the whole way.
+const CARD_CONTENT_NAME = 'card-content'
 
 // Plain swap instead when the browser has no view transitions or the
 // visitor asked for reduced motion.
@@ -159,9 +164,21 @@ function cardImage(id) {
   return null
 }
 
+// The content a card lays over this image, if it does: only the large
+// cards, and only in the layout where the image fills the card (devices
+// with a mouse). In the stacked layout nothing covers the image.
+function cardOverlay(img) {
+  const card = img?.closest('.work-card')
+  if (!card) return null
+  const thumb = card.querySelector('.work-thumb')
+  const body = card.querySelector('.work-body')
+  return thumb && body && getComputedStyle(thumb).position === 'absolute' ? body : null
+}
+
 // The image the page being left shares with the page being opened: the one
-// on screen now, and how to find its counterpart once the new page is up.
-// null when the two pages share none.
+// in the page now, and how to find its counterpart once the new page is up.
+// null when the two pages share none (anything but home <-> a case study).
+// Either image can be missing: the WCAG Audit has none.
 function sharedImage(from, to) {
   const isCaseStudy = (id) => CASE_STUDIES.some((c) => c.id === id)
   if (from === '' && isCaseStudy(to)) return { leaving: cardImage(to), arriving: heroImage }
@@ -184,36 +201,59 @@ export default function App() {
   // we hear about it, so this is the only record of the page being left.
   const routeRef = useRef(route)
 
-  // Shows a route and scrolls to the top. Every navigation ends here. When
-  // the page being left and the next one share an image (see sharedImage),
-  // the swap runs inside a view transition so the image travels.
-  function showRoute(next) {
+  // Where the home page was scrolled to when it was last left, so coming
+  // back from a case study lands on the same card.
+  const homeScroll = useRef(0)
+
+  // Shows a route. Every navigation ends here.
+  //
+  // Scroll: a new page opens at the top. The home page reopens where it
+  // was left when you return to it with back/forward, or from a case
+  // study by any link, so the card you opened is where you left it.
+  //
+  // Between the home page and a case study the swap runs inside a view
+  // transition: the pages cross-fade and, when the image they share is on
+  // screen at both ends (see sharedImage), it travels from one to the
+  // other.
+  function showRoute(next, { traversal = false } = {}) {
     const from = routeRef.current
     routeRef.current = next
-    const shared = canMorph() ? sharedImage(from, next) : null
-    if (!shared || !onScreen(shared.leaving)) {
-      setRoute(next)
-      window.scrollTo({ top: 0, behavior: 'instant' })
+    if (from === '') homeScroll.current = window.scrollY
+    const shared = sharedImage(from, next)
+    const top = next === '' && (traversal || shared) ? homeScroll.current : 0
+    // flushSync: the new page has to be in the document before we scroll
+    // it, and before the browser takes its picture of it.
+    const swap = () => {
+      flushSync(() => setRoute(next))
+      window.scrollTo({ top, behavior: 'instant' })
+    }
+    if (!shared || !canMorph()) {
+      swap()
       return
     }
-    shared.leaving.style.viewTransitionName = SHARED_IMAGE_NAME
-    let arrived = null
+    const leaving = onScreen(shared.leaving) ? shared.leaving : null
+    const leavingOverlay = cardOverlay(leaving)
+    if (leaving) leaving.style.viewTransitionName = SHARED_IMAGE_NAME
+    if (leavingOverlay) leavingOverlay.style.viewTransitionName = CARD_CONTENT_NAME
+    const named = []
     const transition = document.startViewTransition(() => {
       // The browser has its picture of the old page; a name may only be
-      // on one element at a time, so take it off before the new page is up.
-      shared.leaving.style.viewTransitionName = ''
-      // flushSync: the new page has to be in the document before this
-      // callback returns, which is when the browser takes its picture.
-      flushSync(() => setRoute(next))
-      window.scrollTo({ top: 0, behavior: 'instant' })
-      const img = shared.arriving()
-      if (onScreen(img)) {
-        arrived = img
-        img.style.viewTransitionName = SHARED_IMAGE_NAME
+      // on one element at a time, so take them off before the new page is up.
+      if (leaving) leaving.style.viewTransitionName = ''
+      if (leavingOverlay) leavingOverlay.style.viewTransitionName = ''
+      swap()
+      const img = leaving && shared.arriving()
+      if (!onScreen(img)) return
+      img.style.viewTransitionName = SHARED_IMAGE_NAME
+      named.push(img)
+      const overlay = cardOverlay(img)
+      if (overlay) {
+        overlay.style.viewTransitionName = CARD_CONTENT_NAME
+        named.push(overlay)
       }
     })
     transition.finished.finally(() => {
-      if (arrived) arrived.style.viewTransitionName = ''
+      for (const el of named) el.style.viewTransitionName = ''
     })
   }
 
@@ -222,7 +262,10 @@ export default function App() {
   // We update React state directly there. The empty dep array means we
   // register the listener once and tear it down on unmount.
   useEffect(() => {
-    const onPop = () => showRoute(getRoute())
+    // We place the scroll ourselves (see showRoute); left on, the browser's
+    // own restoring runs after ours and lands somewhere else.
+    window.history.scrollRestoration = 'manual'
+    const onPop = () => showRoute(getRoute(), { traversal: true })
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
