@@ -1,6 +1,6 @@
 # Anthony Shephard — Portfolio
 
-A personal UX / product portfolio. Five University of Michigan case studies and three personal builds, built with React + Vite and deployed to GitHub Pages.
+A personal UX / product portfolio. Six University of Michigan case studies and three personal builds, built with React + Vite and deployed to GitHub Pages.
 
 📖 **[Read the full technical docs →](https://anthonyships.com/docs)**
 
@@ -10,7 +10,7 @@ The docs cover architecture, routing, the design system, every reusable componen
 
 ## What's inside
 
-- **Five case studies** spanning research-led UX, product strategy, project management, iOS design, and a WCAG audit
+- **Six case studies** spanning research-led UX, product strategy, project management, iOS design, a WCAG audit, and an agile team build
 - **Personal builds** (NoteTube, Pathways, an e-ink wall calendar) listed alongside them on the home page, newest first
 - **Cursor grid on the home hero**: a canvas reveals a silver grid with a gold glint around the cursor, confined to the hero text area and layered behind all content
 - **Self-audited accessibility** — WCAG 2.1 AA, 11 findings resolved across two passes (see [`/audit`](https://anthonyships.com/audit))
@@ -24,6 +24,7 @@ The docs cover architecture, routing, the design system, every reusable componen
 | Project | Role | Highlight |
 |---|---|---|
 | **University of Michigan Seed Library** | Researcher & client liaison · BSI UX Capstone | Redesigned a campus seed distribution system from a 4.3% completion rate to a connected physical-digital ecosystem; 355 participants across four research methods. *UMSI Expo 26 BSI UX Pathway Award.* |
+| **Shared Chore Tracker** | Lead developer · 5-person agile team | A mobile web app for housemates to split and track chores, built with React, Express, and Postgres in four agile sprints. Team write-up. |
 | **Mintify × Michigan Justice For All** | Project Manager · 10-person team | Led the redesign of Michigan debt court forms for a real government client. Three pods across research, analysis, and design over 15 weeks. |
 | **Roamio** | Product Designer | Zero-to-one product design for a Gen Z travel marketplace. Owned customer discovery from scratch: 5 sessions, 10 hypotheses, and a research pivot that changed the product. |
 | **The Diag** | Designer · Advanced UX Design | A native iOS event discovery app for U-M, built end-to-end from competitive analysis to usability-tested hi-fi prototype. |
@@ -98,6 +99,7 @@ portfolio/
 | `/roamio` | Roamio | Case study |
 | `/the-diag` | The Diag | Case study |
 | `/courts-audit` | Courts Audit | Case study |
+| `/chore-tracker` | Shared Chore Tracker | Case study (team write-up) |
 | `/about` | About | Off-the-clock dossier: origins, hot takes, photos, loadout |
 | `/blog` | Blog | Index of posts, filterable by tag |
 | `/blog/<slug>` | Blog post | Individual post rendered from `src/content/blog/<slug>.md` |

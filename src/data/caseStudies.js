@@ -2,6 +2,7 @@ import seedSiteHero from '../assets/projects/seed-library-site.jpg'
 import mintifyHero from '../assets/mintify-hero-poster.png'
 import roamioHero from '../assets/roamio-homepage.png'
 import diagHero from '../assets/diag-hero.png'
+import choreHero from '../assets/chore-tracker/hero.jpg'
 
 // Case studies. Array order drives the Navbar dropdown and the prev/next
 // links in CaseStudyFooter. The home page list is sorted by `sortDate`
@@ -36,6 +37,21 @@ export const CASE_STUDIES = [
     links: [
       { label: 'Open site', href: 'https://seed-library-eight.vercel.app/' },
       { label: 'Read the case study', href: '/seed-library' },
+    ],
+  },
+  {
+    id: 'chore-tracker',
+    title: 'Shared Chore Tracker',
+    eyebrow: 'SI 526 · Team project · Lead developer',
+    term: 'Fall 2026',
+    sortDate: '2026-12',
+    subtitle:
+      'A mobile web app where housemates share one chore list and can check who did what. When someone adds a chore, it suggests who should take it, based on each person\'s preferences and open chores. Five of us built it with React, Express, and Postgres in four agile sprints, with just over 1,000 automated tests.',
+    tags: ['Agile / Jira', 'React', 'Express', 'Postgres', 'AI coding agents'],
+    heroImage: choreHero,
+    links: [
+      { label: 'Open app', href: 'https://si526-team.vercel.app' },
+      { label: 'Read the case study', href: '/chore-tracker' },
     ],
   },
   {

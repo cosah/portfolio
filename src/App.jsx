@@ -32,6 +32,7 @@ import Mintify from './pages/Mintify'
 import Roamio from './pages/Roamio'
 import SeedLibrary from './pages/SeedLibrary'
 import CourtsAudit from './pages/CourtsAudit'
+import ChoreTracker from './pages/ChoreTracker'
 import LayoutDemo from './pages/LayoutDemo'
 import About from './pages/About'
 import Resume from './pages/Resume'
@@ -62,6 +63,7 @@ const ROUTES = {
   'roamio': Roamio,
   'seed-library': SeedLibrary,
   'courts-audit': CourtsAudit,
+  'chore-tracker': ChoreTracker,
   'layout-demo': LayoutDemo,
   'about': About,
   'resume': Resume,

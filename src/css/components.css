@@ -499,6 +499,53 @@
 }
 
 /* ============================
+   FEATURE ROW (copy beside phone screenshots)
+   Wraps a GridFrames of one or two phone screens. Used by ChoreTracker.
+============================ */
+.feature-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 40px;
+  align-items: start;
+  padding: 36px 0;
+  border-top: 1px solid var(--rule);
+}
+.section h2 + .feature-row {
+  border-top: none;
+  padding-top: 8px;
+}
+.feature-row:last-child { padding-bottom: 0; }
+.feature-row .feature-ix {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--info);
+  margin-bottom: 10px;
+}
+.feature-row h3 { margin-top: 0; }
+.feature-row .grid-frames {
+  margin: 0;
+  grid-template-columns: 220px;
+}
+.feature-row .grid-frames.cols-2 { grid-template-columns: 220px 220px; }
+/* The screenshots are 402 x 874, so the frame takes that shape and the
+   image fills it edge to edge. */
+.feature-row .grid-frames .item .frame {
+  aspect-ratio: 402 / 874;
+  padding: 0;
+  border-radius: 14px;
+  border-color: var(--rule-strong);
+}
+@media (max-width: 760px) {
+  .feature-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .feature-row .grid-frames { grid-template-columns: minmax(0, 220px); }
+  .feature-row .grid-frames.cols-2 { grid-template-columns: repeat(2, minmax(0, 220px)); }
+}
+
+/* ============================
    TOOL TAGS (audit tools row)
 ============================ */
 .tool-row {
@@ -695,6 +742,45 @@
   .issue-method,
   .issue-participants {
     grid-column: 2;
+  }
+}
+
+/* ============================
+   FIT TABLES (ChoreTracker: three-column issues tables)
+   Need / feature / status, and alternative / strengths / weaknesses.
+   Under 760px each row stacks and the header row is replaced by the
+   cells' data-label.
+============================ */
+.issues-table.fit-needs .issues-row { grid-template-columns: 190px 1fr 110px; }
+.issues-table.fit-alts .issues-row { grid-template-columns: 190px 1fr 1fr; }
+.fit-name { color: var(--ink); font-weight: 600; }
+.fit-cell { color: var(--ink-mid); line-height: 1.55; }
+.fit-status {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.fit-status.built { color: var(--good); }
+.fit-status.partial { color: var(--warn); }
+.fit-status.next { color: var(--info); }
+
+@media (max-width: 760px) {
+  .issues-table.fit-needs .issues-row,
+  .issues-table.fit-alts .issues-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+  }
+  .issues-table.fit-needs .issues-row.header,
+  .issues-table.fit-alts .issues-row.header { display: none; }
+  .fit-cell[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-top: 6px;
   }
 }
 
