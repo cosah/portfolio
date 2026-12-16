@@ -186,6 +186,37 @@ function sharedImage(from, to) {
   return null
 }
 
+// --- About, Blog and Resume slide down over the page --------------------
+// These three open like a sheet pulled down from the top of the screen,
+// header included, and slide back up when you leave them. Which way a
+// navigation moves:
+//
+//   'down'  a link to one of them; forward onto one; back onto one from
+//           the home page
+//   'up'    leaving one for the home page (any way), or leaving one with
+//           back (the page it covered is underneath, where you left it)
+//   null    everything else, and moving between Blog and one of its posts
+//
+// The motion itself is in layout.css (html.sheet-down / html.sheet-up).
+const SHEETS = new Set(['about', 'blog', 'resume'])
+
+function sheetSlide(from, next, traversal) {
+  const isChild = (page, parent) => page.startsWith(`${parent}/`)
+  if (SHEETS.has(next)) {
+    if (isChild(from, next)) return null
+    if (traversal === 'back') {
+      if (SHEETS.has(from)) return 'up'
+      return from === '' ? 'down' : null
+    }
+    return 'down'
+  }
+  if (SHEETS.has(from)) {
+    if (isChild(next, from)) return null
+    if (next === '' || traversal === 'back') return 'up'
+  }
+  return null
+}
+
 export default function App() {
   // useState's lazy initializer (the arrow function form) runs only on the
   // first render. On the very first mount we check for a legacy hash URL
@@ -202,35 +233,112 @@ export default function App() {
   const routeRef = useRef(route)
 
   // Where the home page was scrolled to when it was last left, so coming
-  // back from a case study lands on the same card.
+  // back to it lands on the same card.
   const homeScroll = useRef(0)
 
+  // History entries are numbered (history.state.idx), which is how back is
+  // told from forward, and each entry's scroll position is kept so back
+  // and forward return to where you were.
+  const historyIndex = useRef(0)
+  const scrollByEntry = useRef(new Map())
+  // The slide in progress, so a finished one doesn't clear the class of
+  // the one that interrupted it.
+  const slideInProgress = useRef(null)
+  // The move in progress, slide or image, so a press can end it.
+  const moveInProgress = useRef(null)
+
+  // While a page is moving the browser shows pictures of it, and a press
+  // lands on <html>, not on what's under the pointer. So a press ends the
+  // move at once and its click is passed on to whatever is there: no link
+  // or button is dead while pages move.
+  useEffect(() => {
+    const root = document.documentElement
+    let passClick = false
+    const onPointerDown = () => {
+      passClick = Boolean(moveInProgress.current)
+      moveInProgress.current?.skipTransition()
+    }
+    const onClick = (e) => {
+      if (!passClick) return
+      passClick = false
+      if (e.target !== root) return
+      const under = document.elementFromPoint(e.clientX, e.clientY)
+      if (!under || under === root) return
+      under.dispatchEvent(new MouseEvent('click', {
+        bubbles: true, cancelable: true, composed: true, view: window,
+        clientX: e.clientX, clientY: e.clientY, button: e.button,
+        metaKey: e.metaKey, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey,
+      }))
+    }
+    document.addEventListener('pointerdown', onPointerDown, true)
+    document.addEventListener('click', onClick, true)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true)
+      document.removeEventListener('click', onClick, true)
+    }
+  }, [])
+
+  // Remembers a move until it ends.
+  function trackMove(transition) {
+    moveInProgress.current = transition
+    transition.finished.finally(() => {
+      if (moveInProgress.current === transition) moveInProgress.current = null
+    })
+  }
+
   // Shows a route. Every navigation ends here.
+  //   traversal: 'back' or 'forward' for the browser's buttons, null for a link
+  //   index: the history entry being shown
   //
-  // Scroll: a new page opens at the top. The home page reopens where it
-  // was left when you return to it with back/forward, or from a case
-  // study by any link, so the card you opened is where you left it.
+  // Scroll: a link opens the page at the top; back and forward return to
+  // where that entry was left. The home page also reopens where it was
+  // left when a link takes you to it from a case study or from About,
+  // Blog or Resume, so the card you opened is where you left it.
   //
-  // Between the home page and a case study the swap runs inside a view
-  // transition: the pages cross-fade and, when the image they share is on
-  // screen at both ends (see sharedImage), it travels from one to the
-  // other.
-  function showRoute(next, { traversal = false } = {}) {
+  // Motion: About, Blog and Resume slide down from the top and back up
+  // (see sheetSlide). Between the home page and a case study the pages
+  // cross-fade and, when the image they share is on screen at both ends
+  // (see sharedImage), it travels from one to the other. Anything else
+  // swaps at once, as does everything when the browser has no view
+  // transitions or the visitor asked for reduced motion.
+  function showRoute(next, { traversal = null, index = historyIndex.current } = {}) {
     const from = routeRef.current
     routeRef.current = next
+    scrollByEntry.current.set(historyIndex.current, window.scrollY)
+    historyIndex.current = index
     if (from === '') homeScroll.current = window.scrollY
+
     const shared = sharedImage(from, next)
-    const top = next === '' && (traversal || shared) ? homeScroll.current : 0
+    const slide = sheetSlide(from, next, traversal)
+    let top = 0
+    if (traversal) top = scrollByEntry.current.get(index) ?? (next === '' ? homeScroll.current : 0)
+    else if (next === '' && (shared || SHEETS.has(from))) top = homeScroll.current
+
     // flushSync: the new page has to be in the document before we scroll
     // it, and before the browser takes its picture of it.
     const swap = () => {
       flushSync(() => setRoute(next))
       window.scrollTo({ top, behavior: 'instant' })
     }
-    if (!shared || !canMorph()) {
+    const root = document.documentElement
+    root.classList.remove('sheet-down', 'sheet-up')
+    if (!canMorph() || (!slide && !shared)) {
       swap()
       return
     }
+
+    if (slide) {
+      const cls = `sheet-${slide}`
+      root.classList.add(cls)
+      const transition = document.startViewTransition(swap)
+      slideInProgress.current = transition
+      trackMove(transition)
+      transition.finished.finally(() => {
+        if (slideInProgress.current === transition) root.classList.remove(cls)
+      })
+      return
+    }
+
     const leaving = onScreen(shared.leaving) ? shared.leaving : null
     const leavingOverlay = cardOverlay(leaving)
     if (leaving) leaving.style.viewTransitionName = SHARED_IMAGE_NAME
@@ -252,9 +360,17 @@ export default function App() {
         named.push(overlay)
       }
     })
+    trackMove(transition)
     transition.finished.finally(() => {
       for (const el of named) el.style.viewTransitionName = ''
     })
+  }
+
+  // Adds a history entry for a path and shows it. Links and goHome use this.
+  function pushRoute(target) {
+    const index = historyIndex.current + 1
+    window.history.pushState({ idx: index }, '', target)
+    showRoute(getRoute(), { index })
   }
 
   // popstate fires when the user uses the browser back/forward buttons.
@@ -265,9 +381,25 @@ export default function App() {
     // We place the scroll ourselves (see showRoute); left on, the browser's
     // own restoring runs after ours and lands somewhere else.
     window.history.scrollRestoration = 'manual'
-    const onPop = () => showRoute(getRoute(), { traversal: true })
+    // Number the entry we started on (a reload keeps its number).
+    const startIndex = window.history.state?.idx
+    if (typeof startIndex === 'number') {
+      historyIndex.current = startIndex
+    } else {
+      window.history.replaceState({ ...window.history.state, idx: 0 }, '')
+    }
+    const onPop = () => {
+      // An entry with no number was added by something else; call it back.
+      const stamped = window.history.state?.idx
+      const index = typeof stamped === 'number' ? stamped : Math.max(0, historyIndex.current - 1)
+      const traversal = index > historyIndex.current ? 'forward' : 'back'
+      showRoute(getRoute(), { traversal, index })
+    }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
+    // showRoute only reads refs and the state setter, so the copy from the
+    // first render is as good as any later one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // SPA navigation via global click interception. The single delegated
@@ -316,11 +448,13 @@ export default function App() {
       const navEv = new CustomEvent('spa-nav-attempt', { cancelable: true })
       window.dispatchEvent(navEv)
       if (navEv.defaultPrevented) return
-      window.history.pushState(null, '', target)
-      showRoute(getRoute())
+      pushRoute(target)
     }
     document.addEventListener('click', onClick)
     return () => document.removeEventListener('click', onClick)
+    // pushRoute only reads refs and the state setter, so the copy from the
+    // first render is as good as any later one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // This effect is the canonical place where per-route side effects happen.
@@ -368,8 +502,7 @@ export default function App() {
   // on the home page.
   function goHome() {
     if (window.location.pathname === '/') return
-    window.history.pushState(null, '', '/')
-    showRoute('')
+    pushRoute('/')
   }
 
   // Two-step route resolution: try the exact path first, then fall back to

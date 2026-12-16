@@ -17,7 +17,9 @@ import { marked } from '../data/marked'
 // that tag. We push the URL change manually since a button isn't an
 // anchor; App.jsx's click interceptor only catches anchor clicks.
 function goToTag(tag) {
-  window.history.pushState(null, '', `/blog?tag=${encodeURIComponent(tag)}`)
+  // App.jsx numbers history entries (state.idx) to tell back from forward.
+  const idx = (window.history.state?.idx ?? 0) + 1
+  window.history.pushState({ idx }, '', `/blog?tag=${encodeURIComponent(tag)}`)
   // Dispatch popstate so App.jsx's listener notices the route change.
   window.dispatchEvent(new PopStateEvent('popstate'))
 }

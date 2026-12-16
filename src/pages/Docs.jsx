@@ -520,10 +520,35 @@ function App() {
       <ul>
         <li>The swap is instant, as before, in browsers without view transitions, when the visitor asks for reduced motion, and between pages that share no image.</li>
         <li>An image that is scrolled out of view doesn't take part: it would fly in from nowhere.</li>
-        <li>The home page reopens where it was left when you come back to it with back or forward, or from a case study by any link, so the image lands on the card you opened. Every other page opens at the top.</li>
+        <li>The home page reopens where it was left when a link takes you back to it from a case study, so the image lands on the card you opened.</li>
         <li>The name is on the images only for the length of the navigation, and on one element at a time.</li>
         <li>What a large card lays over its image (label, title, buttons) gets a second name, <code>card-content</code>, so it stays above the travelling image instead of popping back on top when the image lands.</li>
       </ul>
+
+      <h2>About, Blog and Resume slide down</h2>
+      <p>
+        These three pages arrive like a sheet pulled down from the top of the screen,
+        header included, over the page you were on (0.8s), and slide back up when you
+        leave them for the home page or with back. <code>sheetSlide</code> in{' '}
+        <code>App.jsx</code> decides the direction and puts <code>sheet-down</code> or{' '}
+        <code>sheet-up</code> on <code>&lt;html&gt;</code> for the length of the move; the
+        motion is at the end of <code>src/css/layout.css</code>. Moving between Blog and
+        one of its posts is a plain swap. A press while a page moves (this slide or a case
+        study's image) ends the move and goes to whatever is under the pointer, and
+        reduced motion gets the plain swap.
+      </p>
+
+      <h2>Scroll position</h2>
+      <p>
+        A link opens a page at the top. Back and forward return to where that history
+        entry was left: <code>App.jsx</code> numbers the entries
+        (<code>history.state.idx</code>, which is also how it tells back from forward)
+        and keeps each one's scroll position. The home page also reopens where it was
+        left when a link takes you to it from a case study or from About, Blog or
+        Resume. The browser's own scroll restoring is turned off. Code that calls{' '}
+        <code>replaceState</code> must pass <code>history.state</code> along, or the
+        entry loses its number.
+      </p>
 
       <h2>Registering a route</h2>
       <ol>
@@ -1677,7 +1702,7 @@ const COMPONENT_DOCS = {
     title: 'Navbar',
     file: 'src/components/Navbar.jsx',
     blurb:
-      'Top-of-page chrome. Shown on every route. Renders the breadcrumb / site title, scroll progress bar, case-study dropdown, and external/social links.',
+      'Top-of-page chrome. Shown on every route. Renders the breadcrumb / site title, scroll progress bar, case-study dropdown, the light / dark button, and the page links: Home, About, Blog and Resume minus the page you are on (so the four main pages always show three), then the external/social links. On phones the Home link is dropped; the name on the left goes home.',
     props: [
       { name: 'onHome', type: '() => void', required: true, desc: 'Navigate back to the home route. Wired up by App.jsx.' },
       { name: 'slug', type: 'string', desc: 'Current route id (e.g. "seed-library"). Determines the breadcrumb label and dropdown current state.' },

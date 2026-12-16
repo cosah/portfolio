@@ -90,7 +90,7 @@ export default function TableOfContents({ sections }) {
     const top = sectionEl.getBoundingClientRect().top + window.scrollY
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     window.scrollTo({ top, behavior: reduceMotion ? 'instant' : 'smooth' })
-    history.replaceState(null, '', `#${id}`)
+    history.replaceState(history.state, '', `#${id}`)
   }
 
   return (

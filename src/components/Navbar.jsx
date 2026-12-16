@@ -7,6 +7,13 @@ import { useEffect, useRef, useState } from 'react'
 import { CASE_STUDIES } from '../data/caseStudies'
 import { useTheme } from '../hooks/useTheme'
 
+const NAV_LINKS = [
+  { href: '/', label: 'Home' },
+  { href: '/about', label: 'About' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/resume', label: 'Resume' },
+]
+
 export default function Navbar({
   onHome,       // (unused now that anchors handle navigation, kept for API compatibility)
   label,        // optional trailing label appended after the breadcrumb (e.g. "Sec. 3")
@@ -22,6 +29,9 @@ export default function Navbar({
   // Ref to the dropdown wrapper, used by the outside-click detection effect.
   const dropdownRef = useRef(null)
   const [theme, toggleTheme] = useTheme()
+  // The navbar is part of each page, so it renders again on every
+  // navigation and this is always the page on screen.
+  const currentPath = window.location.pathname.replace(/\/+$/, '') || '/'
 
   // Scroll progress effect. Listens for scroll and resize so we recompute
   // when the user scrolls or when the page height changes (e.g. images
@@ -192,9 +202,13 @@ export default function Navbar({
               )}
             </svg>
           </button>
-          <a href="/about">About</a>
-          <a href="/blog">Blog</a>
-          <a href="/resume">Resume</a>
+          {/* Home, About, Blog, Resume, minus the page you are on, so the
+              four main pages always show the same three links. */}
+          {NAV_LINKS.filter((link) => link.href !== currentPath).map((link) => (
+            <a key={link.href} href={link.href} className={link.href === '/' ? 'nav-home' : undefined}>
+              {link.label}
+            </a>
+          ))}
           {/* External links open in a new tab. rel="noopener noreferrer"
               is a security best practice: noopener prevents the new tab
               from getting a window.opener reference back to this page,

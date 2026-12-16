@@ -55,7 +55,7 @@ function BlogIndex({ onHome }) {
     const url = new URL(window.location.href)
     if (next) url.searchParams.set('tag', next)
     else url.searchParams.delete('tag')
-    window.history.replaceState(null, '', url.pathname + url.search)
+    window.history.replaceState(window.history.state, '', url.pathname + url.search)
   }
 
   // Filter the post list by the active tag, or show everything when null.

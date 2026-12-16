@@ -317,7 +317,7 @@ function BlogEditorDev({ onHome }) {
     const querySlug = params.get('slug')
     if (querySlug) {
       loadPostBySlug(querySlug)
-      window.history.replaceState(null, '', '/blog-editor')
+      window.history.replaceState(window.history.state, '', '/blog-editor')
     }
     // loadPostBySlug closes over setters and POSTS (all stable); the
     // empty dep array is intentional for one-shot mount behavior.
