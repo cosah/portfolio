@@ -1114,7 +1114,8 @@ function LayoutDoc() {
           <strong>With a mouse</strong> (<code>hover: hover</code> and{' '}
           <code>pointer: fine</code>): the card is its image. At rest the image shows with
           the topic and date in a pill at the top, and the title and buttons on a dark band
-          at the bottom. On hover (after 0.15s) or keyboard focus, a frosted layer covers the
+          at the bottom. On hover (0.15s after the mouse arrives; it closes 0.8s after the mouse
+          leaves, timed in <code>FeaturedCard</code>) or keyboard focus, a frosted layer covers the
           image, the title rises, and the description and tags fade in under it. The
           description is always laid out and its height is measured
           (<code>--reveal-h</code>), so the card never changes size.

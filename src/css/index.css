@@ -334,6 +334,7 @@
     transition: border-color 0.3s ease;
   }
   .work-card:hover,
+  .work-card.is-open,
   .work-card:focus-within {
     background-color: var(--surface-2);
     border-color: var(--rule-strong);
@@ -362,11 +363,17 @@
     box-shadow: inset 0 0 0 1px var(--glass-edge);
     opacity: 0;
     z-index: 1;
-    transition: opacity 0.2s ease;
+    /* Leaving: quick. Arriving is set on the hover rule below. */
+    transition: opacity 0.25s ease;
   }
-  .work-card:hover .work-thumb::after,
+  /* The frosted layer starts with the title's rise (0.25s) and keeps
+     settling for 0.3s after the title lands, so it eases in behind the
+     text instead of snapping on. The band under the title fades out over
+     the same 0.55s, so the title always has something behind it. */
+  .work-card.is-open .work-thumb::after,
   .work-card:focus-within .work-thumb::after {
     opacity: 1;
+    transition: opacity 0.55s ease;
   }
   /* The type-only thumbnail keeps its words clear of the buttons. */
   .work-card .work-thumb.is-text { align-items: center; }
@@ -421,11 +428,12 @@
     background: linear-gradient(to top, rgba(var(--bg-rgb), 0.9) calc(100% - 56px), transparent);
     pointer-events: none;
     z-index: -1;
-    transition: opacity 0.2s ease;
+    transition: opacity 0.25s ease;
   }
-  .work-card:hover .work-foot::before,
+  .work-card.is-open .work-foot::before,
   .work-card:focus-within .work-foot::before {
     opacity: 0;
+    transition: opacity 0.55s ease;
   }
   .work-title {
     margin-bottom: 0;
@@ -433,28 +441,25 @@
     /* Fast out of the gate, soft landing: the title has a long way to go. */
     transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .work-card:hover .work-title,
+  .work-card.is-open .work-title,
   .work-card:focus-within .work-title {
     transform: none;
   }
   .work-reveal {
     padding-top: 10px;
     opacity: 0;
-    transition: opacity 0.2s ease;
+    /* Lands with the title. */
+    transition: opacity 0.25s ease;
   }
-  .work-card:hover .work-reveal,
+  .work-card.is-open .work-reveal,
   .work-card:focus-within .work-reveal {
     opacity: 1;
   }
-  /* Wait 0.15s before revealing on hover, so cards don't flash as the
-     mouse crosses the grid. Leaving has no delay, and neither does
-     keyboard focus, which is always deliberate. */
-  .work-card:hover:not(:focus-within) .work-reveal,
-  .work-card:hover:not(:focus-within) .work-title,
-  .work-card:hover:not(:focus-within) .work-foot::before,
-  .work-card:hover:not(:focus-within) .work-thumb::after {
-    transition-delay: 0.15s;
-  }
+  /* "is-open" comes from FeaturedCard in Home.jsx, which adds it 0.15s
+     after the mouse arrives (so cards don't flash as the mouse crosses
+     the grid) and takes it off 0.8s after the mouse leaves (so a slip off
+     the edge doesn't close the card). Keyboard focus opens and closes at
+     once: it is always deliberate. */
   .work-desc { color: var(--ink); margin-bottom: 14px; }
   .work-desc.has-short { display: none; }
   .work-desc.is-short { display: block; }

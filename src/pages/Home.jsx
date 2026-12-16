@@ -110,12 +110,11 @@ function CardLinks({ item, linkClass, onPreview }) {
 // Static meta data for the right side of the home header. Anything that
 // changes (year, program) gets edited here, not deep inside JSX.
 const HOME_META = [
-  { label: 'Role', value: 'PM, UX, Research' },
+  { label: 'Role', value: 'PM, UX, Research, AI builder' },
   { label: 'School', value: 'University of Michigan' },
   { label: 'Program', value: 'Master of Science in Information' },
   { label: 'Track', value: 'User Centered Agile Development' },
   { label: 'Graduating', value: 'May 2027' },
-  { label: 'Interning', value: 'MindsEmerge' },
 ]
 
 // A featured card. On devices that can hover, the card is the image: the
@@ -123,7 +122,44 @@ const HOME_META = [
 // the title rises and the description and tags open under it (see the
 // image-card block in index.css). Everything stays in the page for screen
 // readers.
+//
+// Hover has two delays, so it is timed here and not in CSS: the card opens
+// 0.15s after the mouse arrives and closes 0.8s after it leaves. Timers
+// (rather than CSS transition delays) mean a card that has started to
+// open always finishes opening before it closes; a delay in CSS would
+// freeze it half-open. Only one card is open at a time: opening one
+// closes any that is still waiting out its 0.8s.
+const OPEN_DELAY_MS = 150
+const CLOSE_DELAY_MS = 800
+let closeOpenCard = null
+
 function FeaturedCard({ item, onPreview }) {
+  const [open, setOpen] = useState(false)
+  const hoverTimer = useRef(0)
+  const close = useRef(() => {})
+  useEffect(() => {
+    close.current = () => {
+      window.clearTimeout(hoverTimer.current)
+      setOpen(false)
+    }
+    return () => {
+      window.clearTimeout(hoverTimer.current)
+      if (closeOpenCard === close.current) closeOpenCard = null
+    }
+  }, [])
+  const onMouseEnter = () => {
+    window.clearTimeout(hoverTimer.current)
+    hoverTimer.current = window.setTimeout(() => {
+      if (closeOpenCard && closeOpenCard !== close.current) closeOpenCard()
+      closeOpenCard = close.current
+      setOpen(true)
+    }, OPEN_DELAY_MS)
+  }
+  const onMouseLeave = () => {
+    window.clearTimeout(hoverTimer.current)
+    hoverTimer.current = window.setTimeout(() => setOpen(false), CLOSE_DELAY_MS)
+  }
+
   // The description is always laid out, so the card never changes size on
   // hover. At rest the title is moved down over it by the description's
   // height, which CSS can't know, so it's measured here and passed as
@@ -139,7 +175,12 @@ function FeaturedCard({ item, onPreview }) {
   }, [])
 
   return (
-    <li className="work-card" style={{ '--reveal-h': `${revealHeight}px` }}>
+    <li
+      className={`work-card${open ? ' is-open' : ''}`}
+      style={{ '--reveal-h': `${revealHeight}px` }}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+    >
       <Thumb item={item} />
 
       <div className="work-body">
