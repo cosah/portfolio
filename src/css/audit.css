@@ -257,14 +257,14 @@
   color: var(--ink-soft);
 }
 .count--critical .count-num,
-.count--critical { border-color: rgba(255, 124, 58, 0.4); }
+.count--critical { border-color: rgba(var(--warn-rgb), 0.4); }
 .count--critical .count-num { color: var(--warn); }
-.count--serious { border-color: rgba(232, 197, 71, 0.4); }
+.count--serious { border-color: rgba(var(--good-rgb), 0.4); }
 .count--serious .count-num { color: var(--good); }
-.count--moderate { border-color: rgba(107, 179, 255, 0.4); }
+.count--moderate { border-color: rgba(var(--info-rgb), 0.4); }
 .count--moderate .count-num { color: var(--info); }
-.count--good { border-color: rgba(149, 199, 110, 0.4); }
-.count--good .count-num { color: rgb(149, 199, 110); }
+.count--good { border-color: rgba(var(--ok-rgb), 0.4); }
+.count--good .count-num { color: var(--ok); }
 
 /* ----- Findings table ----- */
 .audit-table {
@@ -312,27 +312,27 @@
   align-self: start;
 }
 .audit-sev--critical {
-  background: rgba(255, 124, 58, 0.12);
+  background: rgba(var(--warn-rgb), 0.12);
   color: var(--warn);
 }
 .audit-sev--serious {
-  background: rgba(232, 197, 71, 0.12);
+  background: rgba(var(--good-rgb), 0.12);
   color: var(--good);
 }
 .audit-sev--moderate {
-  background: rgba(107, 179, 255, 0.12);
+  background: rgba(var(--info-rgb), 0.12);
   color: var(--info);
 }
 .audit-sev--p0 {
-  background: rgba(255, 124, 58, 0.12);
+  background: rgba(var(--warn-rgb), 0.12);
   color: var(--warn);
 }
 .audit-sev--p1 {
-  background: rgba(232, 197, 71, 0.12);
+  background: rgba(var(--good-rgb), 0.12);
   color: var(--good);
 }
 .audit-sev--p2 {
-  background: rgba(107, 179, 255, 0.12);
+  background: rgba(var(--info-rgb), 0.12);
   color: var(--info);
 }
 .audit-sev--p3 {
@@ -341,7 +341,7 @@
 }
 .audit-link {
   color: var(--good);
-  border-bottom: 1px solid rgba(232, 197, 71, 0.4);
+  border-bottom: 1px solid rgba(var(--good-rgb), 0.4);
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 .audit-link:hover {
@@ -362,9 +362,9 @@
   white-space: nowrap;
 }
 .audit-status--in-progress {
-  background: rgba(107, 179, 255, 0.14);
+  background: rgba(var(--info-rgb), 0.14);
   color: var(--info);
-  border: 1px solid rgba(107, 179, 255, 0.3);
+  border: 1px solid rgba(var(--info-rgb), 0.3);
 }
 .audit-row--todo {
   grid-template-columns: 50px 70px 110px 2.4fr 3fr;

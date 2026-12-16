@@ -34,13 +34,11 @@ import imgCheckoutV1    from '../assets/roamio-checkout-v1.png'
 import imgCheckoutV2    from '../assets/roamio-checkout-v2.png'
 
 const META = [
-  { label: 'Project', value: 'Roamio' },
   { label: 'Course', value: 'SI 311 · Product Design' },
   { label: 'Role', value: 'Researcher, Strategy' },
   { label: 'Owned', value: 'Customer Discovery' },
   { label: 'Team', value: '4 (Team Echo)' },
   { label: 'Duration', value: '15 weeks' },
-  { label: 'Year', value: 'Winter 2026' },
 ]
 
 const STATS = [
@@ -105,7 +103,6 @@ export default function Roamio({ onHome }) {
         titleEmphasis="Information design turned out to be a business model problem."
         subtitle="A travel marketplace connecting Gen Z and Millennial travelers with verified local agents who curate trip packages featuring insider secrets, built from scratch in 15 weeks as part of a zero-to-one product design course."
         meta={META}
-        corners={{ tl: '+ 00.00', tr: 'HOMEPAGE', bl: 'ROAMIO · TEAM ECHO', br: 'WINTER 2026 · SI 311 · PRODUCT DESIGN' }}
         heroImage={imgHomepage}
         heroImageAlt="Roamio homepage hero: Every Local Knows Something You Don't, with a destination search bar over a coastal scene"
       />

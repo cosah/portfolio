@@ -63,8 +63,8 @@
   cursor: pointer;
 }
 .resume-download:hover {
-  background: var(--good);
-  color: var(--bg);
+  background: var(--fill-good);
+  color: var(--on-fill);
 }
 .resume-frame {
   width: 100%;
@@ -85,7 +85,7 @@
 }
 .resume-fallback a {
   color: var(--info);
-  border-bottom: 1px solid rgba(107, 179, 255, 0.4);
+  border-bottom: 1px solid rgba(var(--info-rgb), 0.4);
   transition: border-color 0.15s ease;
 }
 .resume-fallback a:hover { border-bottom-color: var(--info); }

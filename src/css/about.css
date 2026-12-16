@@ -202,8 +202,8 @@
   font-family: var(--mono);
   font-size: 10px;
   color: var(--good);
-  background: rgba(232, 197, 71, 0.12);
-  border: 1px solid rgba(232, 197, 71, 0.3);
+  background: rgba(var(--good-rgb), 0.12);
+  border: 1px solid rgba(var(--good-rgb), 0.3);
   padding: 2px 6px;
   border-radius: 2px;
   letter-spacing: 0.08em;
@@ -525,7 +525,7 @@
 .loadout-item a {
   color: var(--info);
   text-decoration: none;
-  border-bottom: 1px solid rgba(107, 179, 255, 0.35);
+  border-bottom: 1px solid rgba(var(--info-rgb), 0.35);
   padding-bottom: 1px;
   transition: color 0.15s ease, border-color 0.15s ease;
 }

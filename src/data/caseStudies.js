@@ -22,6 +22,11 @@ import choreHero from '../assets/chore-tracker/hero.jpg'
 //     object-fit for the thumbnail.
 //   - cardText: optional type-only thumbnail for case studies without a
 //     usable image.
+//   - featured: true puts the card in the large grid at the top of the home
+//     page. Everything else gets a smaller card under "More work".
+//   - short: optional one or two sentence version of the subtitle, result
+//     first. Shown where space is tight: over a featured card's image on
+//     hover, and on the smaller cards. Falls back to the subtitle.
 export const CASE_STUDIES = [
   {
     id: 'seed-library',
@@ -32,26 +37,32 @@ export const CASE_STUDIES = [
     subtitle:
       'Redesigning a campus seed distribution system from a 4% completion rate to a connected physical-digital ecosystem, tested with 355 participants across four research methods. After the capstone, I built the site in Next.js with a CMS the library staff can edit.',
     tags: ['Mixed-Methods Research', 'Client Liaison', 'Figma', 'Next.js', 'Directus CMS'],
+    short:
+      'A redesign of a campus seed library that had a 4% completion rate, tested with 355 participants. I then built the site in Next.js with a CMS the staff can edit.',
+    featured: true,
     award: 'UMSI Expo 26 BSI UX Pathway Award',
     heroImage: seedSiteHero,
     links: [
       { label: 'Open site', href: 'https://seed-library-eight.vercel.app/' },
-      { label: 'Read the case study', href: '/seed-library' },
+      { label: 'Case study', href: '/seed-library' },
     ],
   },
   {
     id: 'chore-tracker',
     title: 'Shared Chore Tracker',
-    eyebrow: 'SI 526 · Team project · Lead developer',
+    eyebrow: 'Team project · Lead developer',
     term: 'Fall 2026',
     sortDate: '2026-12',
     subtitle:
       'A mobile web app where housemates share one chore list and can check who did what. When someone adds a chore, it suggests who should take it, based on each person\'s preferences and open chores. Five of us built it with React, Express, and Postgres in four agile sprints, with just over 1,000 automated tests.',
+    short:
+      'A mobile web app where housemates share one chore list and can check who did what. Five of us built it in four sprints with AI coding agents, checked by just over 1,000 automated tests.',
+    featured: true,
     tags: ['Agile / Jira', 'React', 'Express', 'Postgres', 'AI coding agents'],
     heroImage: choreHero,
     links: [
       { label: 'Open app', href: 'https://si526-team.vercel.app' },
-      { label: 'Read the case study', href: '/chore-tracker' },
+      { label: 'Case study', href: '/chore-tracker' },
     ],
   },
   {
@@ -62,10 +73,11 @@ export const CASE_STUDIES = [
     sortDate: '2025-12',
     subtitle:
       'Led a 10-person student consulting team to redesign Michigan debt court forms for a real government client, coordinating three pods across research, analysis, and design over 15 weeks.',
+    featured: true,
     tags: ['10-Person Team', 'Client Relations', 'Form Redesign'],
     heroImage: mintifyHero,
     links: [
-      { label: 'Read the case study', href: '/mintify' },
+      { label: 'Case study', href: '/mintify' },
     ],
   },
   {
@@ -76,11 +88,14 @@ export const CASE_STUDIES = [
     sortDate: '2026-04',
     subtitle:
       'Led the ideation, design, and strategy of a travel marketplace connecting travelers with verified local agents. Owned customer discovery research from scratch: 5 sessions, 10 hypotheses, and a research pivot that changed the product.',
+    short:
+      'A travel marketplace connecting travelers with verified local agents. I ran customer discovery from scratch: 5 sessions, 10 hypotheses, and a research pivot that changed the product.',
+    featured: true,
     tags: ['Hypothesis Testing', 'Two-Sided Marketplace', 'Figma Make'],
     heroImage: roamioHero,
     links: [
       { label: 'Open prototype', href: 'https://www.figma.com/make/8aDzPLod12FLVoPWeNwNGD/Travel-Package-Service-Prototype?fullscreen=1' },
-      { label: 'Read the case study', href: '/roamio' },
+      { label: 'Case study', href: '/roamio' },
     ],
   },
   {
@@ -95,12 +110,14 @@ export const CASE_STUDIES = [
     heroImage: diagHero,
     links: [
       { label: 'Open prototype', href: 'https://www.figma.com/proto/GPrbf3nseOkGdO0t5HjXn4/SI-407-Group-Project?node-id=419-11643&starting-point-node-id=419-11643&scaling=scale-down&page-id=377-4356' },
-      { label: 'Read the case study', href: '/the-diag' },
+      { label: 'Case study', href: '/the-diag' },
     ],
   },
   {
     id: 'courts-audit',
-    title: 'Michigan Courts Accessibility Audit',
+    title: 'WCAG Audit',
+    // The browser tab and link previews keep the full name.
+    pageTitle: 'Michigan Courts Accessibility Audit',
     eyebrow: 'Web Development & Accessibility · WCAG 2.1 AA Audit',
     term: 'Fall 2025',
     sortDate: '2025-12',
@@ -109,7 +126,7 @@ export const CASE_STUDIES = [
     tags: ['Manual Testing', 'Assistive Tech', 'Government Client'],
     cardText: { big: 'WCAG 2.1 AA', small: '7 pages audited · Michigan Courts' },
     links: [
-      { label: 'Read the case study', href: '/courts-audit' },
+      { label: 'Case study', href: '/courts-audit' },
     ],
   },
 ]

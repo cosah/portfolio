@@ -10,7 +10,8 @@
 //
 // Everything else (page chrome, layout) lives in the page components.
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { flushSync } from 'react-dom'
 
 // CSS is imported here at the app shell so every page on every route has
 // access to the global tokens, layout grid, and component styles. Order
@@ -42,20 +43,17 @@ import Docs from './pages/Docs'
 import Blog from './pages/Blog'
 import BlogEditor from './pages/BlogEditor'
 import { CASE_STUDIES } from './data/caseStudies'
-import { findDocsPage } from './data/docsNav'
-import { findPost } from './data/blog'
-// Default Open Graph share image for any route without its own (case study
-// heroes and blog post heroes replace it). It's a screenshot of the home
-// page, kept in public/ so index.html can reference the same file for
-// crawlers that don't run JavaScript (LinkedIn, iMessage, Slack).
-const DEFAULT_SHARE_IMAGE = '/share-home.jpg'
-
+// Titles, descriptions, and share images per route live in their own
+// module so the postbuild script (scripts/spa-fallback.mjs) can bake the
+// same values into a static HTML file for every route.
+import { metaForRoute } from './data/routeMeta'
 // The full route table. Keys are URL path segments (no leading slash); values
 // are the page components. Adding a new route is exactly four steps:
 //   1. Create src/pages/MyPage.jsx
 //   2. Import it above
 //   3. Add an entry here
 //   4. Add a title to STATIC_TITLES and a description to PAGE_DESCRIPTIONS
+//      in src/data/routeMeta.js
 const ROUTES = {
   '': Home,
   'the-diag': TheDiag,
@@ -100,97 +98,6 @@ function migrateLegacyHash() {
   return null
 }
 
-const SITE_NAME = "Anthony Shephard's Portfolio"
-const DEFAULT_DESCRIPTION = "Case studies and live builds in product design, project management, and UX research by Anthony Shephard. Real clients, real usability tests, and working apps you can open."
-
-// Static page titles. Case studies aren't listed here, they get their
-// titles from CASE_STUDIES.title inside titleForRoute. Sub-paths under docs
-// also fall through to docs-specific handling.
-const STATIC_TITLES = {
-  '': SITE_NAME,
-  resume: 'Resume',
-  about: 'About',
-  audit: 'Accessibility Audit',
-  todo: 'Todo',
-  'layout-demo': 'Layout Demo',
-  docs: 'Docs',
-  blog: 'Blog',
-  'blog-editor': 'Blog editor',
-}
-
-// Per-route meta descriptions. Used for <meta name="description">,
-// og:description, and twitter:description. Case studies inherit from
-// CASE_STUDIES.subtitle so we don't duplicate copy.
-const PAGE_DESCRIPTIONS = {
-  '': DEFAULT_DESCRIPTION,
-  resume: "Anthony Shephard's resume. Master of Science in Information student (User Centered Agile Development) at the University of Michigan, graduating May 2027, after a Bachelor of Science in Information. PM, UX, research, and design.",
-  about: "Anthony Shephard off the clock. Origins, current obsessions, a few opinions worth defending, and the tools I work with daily.",
-  audit: "Internal accessibility audit of this portfolio site. WCAG 2.1 AA, self-review.",
-  todo: "Internal open todos: content, accessibility, performance, engineering.",
-  'layout-demo': "Internal layout demo for the symmetric content-column system.",
-  docs: "Documentation for this portfolio repository. Architecture, design system, patterns, and every reusable component.",
-  blog: "Short notes from Anthony Shephard. Building, reading, cooking, and the occasional opinion.",
-  'blog-editor': "Internal dev-only blog editor.",
-}
-
-// Routes in this set get a noindex/nofollow robots meta tag and are also
-// listed as Disallow entries in public/robots.txt. They're reachable by URL
-// (useful for sharing with reviewers) but excluded from search indexing.
-const INTERNAL_ROUTES = new Set(['audit', 'todo', 'layout-demo', 'blog-editor'])
-
-// Builds the browser tab title for a given route. Sub-paths under /docs
-// (e.g. 'docs/components/lightbox') are unpacked here so each sub-page
-// gets a meaningful title like "Lightbox · Docs · Anthony Shephard's Portfolio".
-function titleForRoute(routeKey) {
-  if (routeKey === 'docs' || routeKey.startsWith('docs/')) {
-    const subPath = routeKey === 'docs' ? '' : routeKey.slice('docs/'.length)
-    const page = findDocsPage(subPath)
-    const docsTitle = page ? `${page.title} · Docs` : 'Docs'
-    return `${docsTitle} · ${SITE_NAME}`
-  }
-  // Blog sub-paths: '/blog/welcome' becomes "Welcome to the blog · Blog · ...".
-  if (routeKey.startsWith('blog/')) {
-    const slug = routeKey.slice('blog/'.length)
-    const post = findPost(slug)
-    const blogTitle = post ? `${post.title} · Blog` : 'Blog'
-    return `${blogTitle} · ${SITE_NAME}`
-  }
-  if (routeKey in STATIC_TITLES) {
-    const v = STATIC_TITLES[routeKey]
-    return v === SITE_NAME ? v : `${v} · ${SITE_NAME}`
-  }
-  // If it's not in STATIC_TITLES, check CASE_STUDIES; case study pages
-  // use their own title from the data file.
-  const cs = CASE_STUDIES.find((c) => c.id === routeKey)
-  return cs ? `${cs.title} · ${SITE_NAME}` : SITE_NAME
-}
-
-// Aggregates everything the meta-tag useEffect needs in one object. Fallback
-// order for description: case study subtitle → exact-path description →
-// route-root description (so 'docs/anything' inherits the docs description) →
-// site default. Same for noindex: sub-paths inherit from their parent.
-function metaForRoute(routeKey) {
-  const cs = CASE_STUDIES.find((c) => c.id === routeKey)
-  const routeRoot = routeKey.split('/')[0]
-  // Blog post lookup: when the route is 'blog/<slug>', pull the post and
-  // use its excerpt as the description, its title in the meta tags, and
-  // its hero image as the og:image when one is set.
-  const post = routeKey.startsWith('blog/')
-    ? findPost(routeKey.slice('blog/'.length))
-    : null
-  return {
-    title: titleForRoute(routeKey),
-    description:
-      post?.excerpt ||
-      cs?.subtitle ||
-      PAGE_DESCRIPTIONS[routeKey] ||
-      PAGE_DESCRIPTIONS[routeRoot] ||
-      DEFAULT_DESCRIPTION,
-    image: post?.heroImage || cs?.heroImage || DEFAULT_SHARE_IMAGE,
-    noindex: INTERNAL_ROUTES.has(routeKey) || INTERNAL_ROUTES.has(routeRoot),
-  }
-}
-
 // Imperatively sets a meta tag in <head>. Creates the tag if it doesn't
 // exist yet (first navigation), reuses it on subsequent navigations.
 // `attr` is either 'name' (standard meta) or 'property' (Open Graph).
@@ -216,6 +123,52 @@ function absoluteUrl(path) {
   return `${window.location.origin}${sep}${path}`
 }
 
+// --- Card thumbnail <-> case study image ---------------------------------
+// Going from the home page to a case study (or back), the card's picture
+// and the case study's opening picture are the same image. For that one
+// navigation both get the same view-transition-name, and the browser moves
+// and reshapes one into the other (the CSS is at the end of layout.css).
+
+const SHARED_IMAGE_NAME = 'hero-image'
+
+// Plain swap instead when the browser has no view transitions or the
+// visitor asked for reduced motion.
+function canMorph() {
+  return (
+    typeof document.startViewTransition === 'function' &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
+// On screen right now? An image scrolled out of view would fly in from
+// (or out to) nowhere, so it doesn't take part.
+function onScreen(el) {
+  if (!el) return false
+  const r = el.getBoundingClientRect()
+  return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight
+}
+
+const heroImage = () => document.querySelector('.hero-frame img')
+
+// The home page card for a case study is the card holding a link to it.
+function cardImage(id) {
+  for (const link of document.querySelectorAll(`a[href="/${id}"]`)) {
+    const img = link.closest('.work-card, .more-card')?.querySelector('.work-thumb img')
+    if (img) return img
+  }
+  return null
+}
+
+// The image the page being left shares with the page being opened: the one
+// on screen now, and how to find its counterpart once the new page is up.
+// null when the two pages share none.
+function sharedImage(from, to) {
+  const isCaseStudy = (id) => CASE_STUDIES.some((c) => c.id === id)
+  if (from === '' && isCaseStudy(to)) return { leaving: cardImage(to), arriving: heroImage }
+  if (to === '' && isCaseStudy(from)) return { leaving: heroImage(), arriving: () => cardImage(from) }
+  return null
+}
+
 export default function App() {
   // useState's lazy initializer (the arrow function form) runs only on the
   // first render. On the very first mount we check for a legacy hash URL
@@ -226,15 +179,50 @@ export default function App() {
     return migrated !== null ? migrated : getRoute()
   })
 
+  // The route on screen, for handlers that are registered once and so can't
+  // read the state. On back/forward the URL has already changed by the time
+  // we hear about it, so this is the only record of the page being left.
+  const routeRef = useRef(route)
+
+  // Shows a route and scrolls to the top. Every navigation ends here. When
+  // the page being left and the next one share an image (see sharedImage),
+  // the swap runs inside a view transition so the image travels.
+  function showRoute(next) {
+    const from = routeRef.current
+    routeRef.current = next
+    const shared = canMorph() ? sharedImage(from, next) : null
+    if (!shared || !onScreen(shared.leaving)) {
+      setRoute(next)
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      return
+    }
+    shared.leaving.style.viewTransitionName = SHARED_IMAGE_NAME
+    let arrived = null
+    const transition = document.startViewTransition(() => {
+      // The browser has its picture of the old page; a name may only be
+      // on one element at a time, so take it off before the new page is up.
+      shared.leaving.style.viewTransitionName = ''
+      // flushSync: the new page has to be in the document before this
+      // callback returns, which is when the browser takes its picture.
+      flushSync(() => setRoute(next))
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      const img = shared.arriving()
+      if (onScreen(img)) {
+        arrived = img
+        img.style.viewTransitionName = SHARED_IMAGE_NAME
+      }
+    })
+    transition.finished.finally(() => {
+      if (arrived) arrived.style.viewTransitionName = ''
+    })
+  }
+
   // popstate fires when the user uses the browser back/forward buttons.
   // It does NOT fire for our own pushState calls in the click handler.
   // We update React state directly there. The empty dep array means we
   // register the listener once and tear it down on unmount.
   useEffect(() => {
-    const onPop = () => {
-      setRoute(getRoute())
-      window.scrollTo({ top: 0, behavior: 'instant' })
-    }
+    const onPop = () => showRoute(getRoute())
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
@@ -286,8 +274,7 @@ export default function App() {
       window.dispatchEvent(navEv)
       if (navEv.defaultPrevented) return
       window.history.pushState(null, '', target)
-      setRoute(getRoute())
-      window.scrollTo({ top: 0, behavior: 'instant' })
+      showRoute(getRoute())
     }
     document.addEventListener('click', onClick)
     return () => document.removeEventListener('click', onClick)
@@ -339,8 +326,7 @@ export default function App() {
   function goHome() {
     if (window.location.pathname === '/') return
     window.history.pushState(null, '', '/')
-    setRoute('')
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    showRoute('')
   }
 
   // Two-step route resolution: try the exact path first, then fall back to

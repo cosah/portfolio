@@ -5,7 +5,7 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(14, 15, 17, 0.85);
+  background: rgba(var(--bg-rgb), 0.85);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--rule);
   font-family: var(--mono);
@@ -32,7 +32,7 @@
   transition: background 0.15s ease, color 0.15s ease;
 }
 .sys-header .name:hover {
-  background: rgba(232, 197, 71, 0.1);
+  background: rgba(var(--good-rgb), 0.1);
   color: var(--good);
 }
 .sys-header .crumbs {
@@ -63,7 +63,7 @@
 .sys-header .crumbs-dropdown:hover .crumbs-trigger,
 .sys-header .crumbs-dropdown:focus-within .crumbs-trigger,
 .sys-header .crumbs-dropdown.is-open .crumbs-trigger {
-  background: rgba(232, 197, 71, 0.08);
+  background: rgba(var(--good-rgb), 0.08);
 }
 .sys-header .crumbs-trigger .chevron {
   color: var(--ink-mid);
@@ -81,7 +81,7 @@
   left: 50%;
   transform: translateX(-50%);
   min-width: 260px;
-  background: rgba(14, 15, 17, 0.96);
+  background: rgba(var(--bg-rgb), 0.96);
   backdrop-filter: blur(12px);
   border: 1px solid var(--rule);
   border-radius: 4px;
@@ -121,7 +121,7 @@
   white-space: nowrap;
 }
 .sys-header .dropdown-item:hover {
-  background: rgba(232, 197, 71, 0.1);
+  background: rgba(var(--good-rgb), 0.1);
   color: var(--good);
 }
 .sys-header .nav-links {
@@ -138,10 +138,27 @@
   border-radius: 3px;
   transition: background 0.15s ease, color 0.15s ease;
 }
-.sys-header .nav-links a:hover {
-  background: rgba(232, 197, 71, 0.1);
+.sys-header .nav-links a:hover,
+.sys-header .theme-toggle:hover {
+  background: rgba(var(--good-rgb), 0.1);
   color: var(--good);
 }
+/* The light / dark button, left of About. Same box as the links, so the
+   row keeps its height; it stays on phones, where the icon links don't. */
+.sys-header .theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  /* Lit: the accent, yellow on dark and ochre on light. */
+  color: var(--good);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.sys-header .theme-toggle svg { display: block; }
 .sys-header .nav-links .nav-icon {
   display: inline-flex;
   align-items: center;
@@ -163,25 +180,37 @@
 }
 
 /* ============================
-   CINEMATIC HERO
+   CASE STUDY OPENING
+   Title on the left, image on the right in the home cards' 16:10 frame,
+   and the facts in a row under both.
 ============================ */
 .hero {
   position: relative;
   border-bottom: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  column-gap: 56px;
+  row-gap: 28px;
+  align-items: center;
+  /* Side padding keeps the content inside --max-width on wide screens. */
+  padding: 56px max(32px, calc((100% - var(--max-width)) / 2 + 32px)) 40px;
 }
 .hero-frame {
-  aspect-ratio: 21 / 9;
+  grid-column: 2;
+  grid-row: 1;
+  aspect-ratio: 16 / 10;
   background:
-    radial-gradient(ellipse 80% 60% at 70% 40%, rgba(232, 197, 71, 0.06), transparent 60%),
-    radial-gradient(ellipse 60% 80% at 20% 80%, rgba(255, 124, 58, 0.04), transparent 60%),
-    linear-gradient(160deg, #1A1D24 0%, #0E0F11 100%);
+    radial-gradient(ellipse 80% 60% at 70% 40%, rgba(var(--good-rgb), 0.06), transparent 60%),
+    radial-gradient(ellipse 60% 80% at 20% 80%, rgba(var(--warn-rgb), 0.04), transparent 60%),
+    linear-gradient(160deg, var(--surface-2) 0%, var(--bg) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--ink-soft);
   font-family: var(--mono);
   font-size: 12px;
-  border-bottom: 1px solid var(--rule);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
   position: relative;
   overflow: hidden;
 }
@@ -206,34 +235,16 @@
   background-size: 80px 80px;
   opacity: 0.15;
 }
-.hero-frame.has-image::before { opacity: 0.08; }
-.hero-corner {
-  position: absolute;
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--good);
-  letter-spacing: 0.06em;
-  z-index: 2;
-  background: rgba(14, 15, 17, 0.7);
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-.hero-corner.tl { top: 16px; left: 16px; }
-.hero-corner.tr { top: 16px; right: 16px; }
-.hero-corner.bl { bottom: 16px; left: 16px; }
-.hero-corner.br { bottom: 16px; right: 16px; }
+/* The grid is only for the empty frame; nothing is drawn over an image. */
+.hero-frame.has-image::before { content: none; }
 
-.hero-meta {
-  padding: 40px 32px;
-  max-width: var(--max-width);
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: var(--rail-w) minmax(0, var(--content-w)) var(--rail-w);
-  column-gap: var(--rail-gap);
-  row-gap: 28px;
-  align-items: start;
+/* The wrapper stays in the markup for grouping, but its two children are
+   placed on the hero's grid themselves. */
+.hero-meta { display: contents; }
+.hero-title-block {
+  grid-column: 1;
+  grid-row: 1;
 }
-.hero-meta > .hero-title-block { grid-column: 2; }
 .hero-meta .kicker {
   font-family: var(--mono);
   font-size: 11px;
@@ -244,7 +255,7 @@
 }
 .hero-meta h1 {
   font-family: var(--serif);
-  font-size: clamp(34px, 4.5vw, 56px);
+  font-size: clamp(30px, 3.3vw, 46px);
   font-weight: 400;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -278,22 +289,25 @@
   text-decoration-thickness: 2px;
 }
 
+/* The facts: a row of label-over-value pairs under the title and image. */
 .specs {
-  grid-column: 3;
-  justify-self: start;
-  width: var(--rail-w);
-  border-left: 1px solid var(--rule-strong);
-  padding-left: 20px;
-  box-sizing: border-box;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 36px;
+  border-top: 1px solid var(--rule-strong);
+  padding-top: 14px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 .specs .row {
-  display: grid;
-  grid-template-columns: 70px 1fr;
-  gap: 12px;
-  padding: 5px 0;
-  color: var(--ink-soft);
+  max-width: 30ch;
+  color: var(--ink-mid);
+}
+.specs .row span {
+  display: block;
+  margin-bottom: 2px;
 }
 .specs .row strong {
   color: var(--ink);
@@ -405,7 +419,7 @@
 .toc-item.active a { color: var(--ink); }
 .toc-item.active .toc-num { color: var(--good); }
 .toc-item a:hover {
-  background: rgba(232, 197, 71, 0.1);
+  background: rgba(var(--good-rgb), 0.1);
   color: var(--good);
 }
 .toc-item a:hover .toc-num { color: var(--good); }
@@ -482,7 +496,7 @@
 }
 .body-text a {
   color: var(--info);
-  border-bottom: 1px solid rgba(107, 179, 255, 0.4);
+  border-bottom: 1px solid rgba(var(--info-rgb), 0.4);
   transition: border-color 0.15s ease;
 }
 .body-text a:hover { border-bottom-color: var(--info); }
@@ -530,14 +544,14 @@
 @media (max-width: 880px) {
   .sys-header-inner { grid-template-columns: 1fr 1fr; padding: 12px 20px; }
   .sys-header .crumbs { display: none; }
-  .hero-meta {
-    grid-template-columns: 1fr;
-    column-gap: 0;
-    row-gap: 28px;
-    padding: 32px 24px;
+  /* One column: image, then title, then the facts. */
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 24px 32px;
   }
-  .hero-meta > .hero-title-block { grid-column: 1; }
-  .hero-meta .specs { grid-column: 1; width: 100%; }
+  .hero-frame { grid-column: 1; grid-row: 1; }
+  .hero-title-block { grid-row: 2; }
+  .specs { grid-row: 3; }
   .hero-meta h1 { font-size: 30px; }
   .case-study-layout { padding: 0 24px; }
   .section { padding: 48px 0; }
@@ -552,5 +566,26 @@
   .sys-header-inner { grid-template-columns: auto 1fr; column-gap: 8px; padding: 12px 16px; }
   .sys-header .nav-links { gap: 0; }
   .sys-header .nav-links a { padding: 6px 5px; }
+  .sys-header .theme-toggle { padding: 6px 5px; }
   .sys-header .nav-links .nav-icon { display: none; }
 }
+
+/* ============================================================
+   CARD THUMBNAIL <-> CASE STUDY IMAGE
+   App.jsx names the clicked card's image and the case study's opening
+   image "hero-image" for the length of one navigation, so the browser
+   moves and reshapes one into the other while the rest of the page
+   cross-fades. Both pictures are fitted to the frame's width and pinned
+   to its top, the way the card and the case study crop them, and the
+   frame clips the rest. Browsers without view transitions, and visitors
+   who ask for reduced motion, get the plain swap (App.jsx skips it).
+   ============================================================ */
+::view-transition-group(hero-image) {
+  overflow: clip;
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(hero-image),
+::view-transition-new(hero-image) { animation-duration: 0.3s; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 0.35s; }

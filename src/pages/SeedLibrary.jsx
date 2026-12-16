@@ -153,7 +153,6 @@ export default function SeedLibrary({ onHome }) {
           </>
         }
         meta={META}
-        corners={{ tl: '+ 00.00', tr: 'BUILT SITE', bl: 'UNIVERSITY OF MICHIGAN SEED LIBRARY', br: '2025–2026 · SI 487' }}
         heroImage={imgSiteHero}
         heroImageAlt="The built Seed Library homepage: a white anemone hero with a Grow your plant button, above photos of the three campus pickup libraries"
       />

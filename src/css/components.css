@@ -196,8 +196,8 @@
   overflow: hidden;
   background: var(--surface);
 }
-.ba-pair .panel.before { border-color: rgba(255, 124, 58, 0.3); }
-.ba-pair .panel.after  { border-color: rgba(232, 197, 71, 0.3); }
+.ba-pair .panel.before { border-color: rgba(var(--warn-rgb), 0.3); }
+.ba-pair .panel.after  { border-color: rgba(var(--good-rgb), 0.3); }
 .ba-pair .panel .label-bar {
   padding: 10px 14px;
   border-bottom: 1px solid var(--rule);
@@ -210,8 +210,8 @@
   color: var(--ink-mid);
   background: var(--surface-2);
 }
-.ba-pair .panel.before .label-bar { border-bottom-color: rgba(255, 124, 58, 0.3); }
-.ba-pair .panel.after .label-bar  { border-bottom-color: rgba(232, 197, 71, 0.3); }
+.ba-pair .panel.before .label-bar { border-bottom-color: rgba(var(--warn-rgb), 0.3); }
+.ba-pair .panel.after .label-bar  { border-bottom-color: rgba(var(--good-rgb), 0.3); }
 .ba-pair .panel .label-bar .tag {
   padding: 3px 8px;
   border-radius: 2px;
@@ -221,12 +221,12 @@
   white-space: nowrap;
 }
 .ba-pair .panel.before .tag {
-  background: rgba(255, 124, 58, 0.15);
-  color: var(--warn);
+  background: rgba(var(--warn-rgb), 0.15);
+  color: var(--warn-on-tint);
 }
 .ba-pair .panel.after .tag {
-  background: rgba(232, 197, 71, 0.15);
-  color: var(--good);
+  background: rgba(var(--good-rgb), 0.15);
+  color: var(--good-on-tint);
 }
 .ba-pair .frame {
   aspect-ratio: 9 / 16;
@@ -333,25 +333,25 @@
 .key-moment {
   margin: 48px 0;
   padding: 40px;
-  border: 1px solid rgba(255, 124, 58, 0.3);
+  border: 1px solid rgba(var(--warn-rgb), 0.3);
   border-radius: 4px;
   background:
-    radial-gradient(ellipse at 0% 0%, rgba(255, 124, 58, 0.08), transparent 60%),
+    radial-gradient(ellipse at 0% 0%, rgba(var(--warn-rgb), 0.08), transparent 60%),
     var(--surface);
   display: flex;
   flex-direction: column;
   gap: 28px;
 }
 .key-moment.tone-good {
-  border-color: rgba(232, 197, 71, 0.3);
+  border-color: rgba(var(--good-rgb), 0.3);
   background:
-    radial-gradient(ellipse at 0% 0%, rgba(232, 197, 71, 0.08), transparent 60%),
+    radial-gradient(ellipse at 0% 0%, rgba(var(--good-rgb), 0.08), transparent 60%),
     var(--surface);
 }
 .key-moment.tone-info {
-  border-color: rgba(107, 179, 255, 0.3);
+  border-color: rgba(var(--info-rgb), 0.3);
   background:
-    radial-gradient(ellipse at 0% 0%, rgba(107, 179, 255, 0.08), transparent 60%),
+    radial-gradient(ellipse at 0% 0%, rgba(var(--info-rgb), 0.08), transparent 60%),
     var(--surface);
 }
 .key-moment .figure-num {
@@ -365,11 +365,11 @@
 .key-moment.tone-good .figure-num { color: var(--good); }
 .key-moment.tone-info .figure-num { color: var(--info); }
 .key-moment .context {
-  border-top: 1px solid rgba(255, 124, 58, 0.3);
+  border-top: 1px solid rgba(var(--warn-rgb), 0.3);
   padding-top: 24px;
 }
-.key-moment.tone-good .context { border-top-color: rgba(232, 197, 71, 0.3); }
-.key-moment.tone-info .context { border-top-color: rgba(107, 179, 255, 0.3); }
+.key-moment.tone-good .context { border-top-color: rgba(var(--good-rgb), 0.3); }
+.key-moment.tone-info .context { border-top-color: rgba(var(--info-rgb), 0.3); }
 .key-moment .context .label {
   font-family: var(--mono);
   font-size: 11px;
@@ -717,7 +717,7 @@
   font-family: var(--mono);
   font-size: 11px;
   padding: 3px 8px;
-  background: rgba(107, 179, 255, 0.15);
+  background: rgba(var(--info-rgb), 0.15);
   color: var(--info);
   border-radius: 2px;
   letter-spacing: 0.04em;
@@ -789,7 +789,7 @@
 ============================ */
 .prototype-link-wrapper {
   background:
-    radial-gradient(ellipse at 0% 50%, rgba(107, 179, 255, 0.08), transparent 60%),
+    radial-gradient(ellipse at 0% 50%, rgba(var(--info-rgb), 0.08), transparent 60%),
     var(--surface);
   border: 1px solid var(--rule);
   border-radius: 4px;
@@ -809,8 +809,8 @@
   font-family: var(--mono);
   font-size: 13px;
   padding: 10px 20px;
-  background: var(--good);
-  color: var(--bg);
+  background: var(--fill-good);
+  color: var(--on-fill);
   border-radius: 2px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -1037,7 +1037,7 @@
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(14, 15, 17, 0.35);
+  background: rgba(var(--bg-rgb), 0.35);
   backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
@@ -1080,7 +1080,7 @@
   width: 44px;
   height: 44px;
   border-radius: 999px;
-  background: rgba(14, 15, 17, 0.7);
+  background: rgba(var(--bg-rgb), 0.7);
   border: 1px solid currentColor;
   color: var(--lightbox-accent, var(--ink-mid));
   cursor: pointer;
@@ -1448,14 +1448,14 @@
 .carousel-arrow.prev:hover {
   background: linear-gradient(
     to right,
-    rgba(232, 197, 71, 0.06),
+    rgba(var(--good-rgb), 0.06),
     transparent 70%
   );
 }
 .carousel-arrow.next:hover {
   background: linear-gradient(
     to left,
-    rgba(232, 197, 71, 0.06),
+    rgba(var(--good-rgb), 0.06),
     transparent 70%
   );
 }

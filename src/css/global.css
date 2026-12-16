@@ -89,8 +89,8 @@ img { max-width: 100%; display: block; }
   position: absolute;
   top: -40px;
   left: 8px;
-  background: var(--good);
-  color: var(--bg);
+  background: var(--fill-good);
+  color: var(--on-fill);
   padding: 8px 16px;
   text-decoration: none;
   font-family: var(--mono);

@@ -7,7 +7,8 @@ export default function ContribGrid({ items }) {
     <div className="contrib-grid">
       {items.map(({ phase, work }, i) => (
         <div key={i} className="contrib-item">
-          <div className="contrib-phase">{phase}</div>
+          {/* The label is optional: a plain list passes only `work`. */}
+          {phase && <div className="contrib-phase">{phase}</div>}
           <div className="contrib-work">{work}</div>
         </div>
       ))}

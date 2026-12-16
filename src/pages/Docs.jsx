@@ -370,7 +370,7 @@ function ProjectStructure() {
 │   ├── App.jsx              # Route registry, meta-tag + analytics wiring
 │   └── main.jsx             # React mount point
 ├── vite-plugins/            # Dev-only blog-writer (editor save/upload)
-├── scripts/                 # Postbuild: spa-fallback + blog-rss
+├── scripts/                 # Postbuild: per-route HTML files + 404, blog RSS
 ├── index.html               # Single HTML entry; static fallback meta tags
 ├── vite.config.js
 └── package.json`}
@@ -437,8 +437,10 @@ function Routing() {
       <p>
         Direct hits to a sub-path (e.g. someone pasting{' '}
         <code>https://anthonyships.com/seed-library</code> into a fresh tab) work because
-        GitHub Pages serves a copy of <code>index.html</code> at <code>404.html</code> —
-        the SPA loads on any path and routes from <code>window.location.pathname</code>.
+        the build writes one HTML file per route (<code>seed-library.html</code>), each a
+        copy of <code>index.html</code> with that route's meta tags. The SPA loads and
+        routes from <code>window.location.pathname</code>. Unknown paths fall back to{' '}
+        <code>404.html</code>, another copy.
       </p>
 
       <Code lang="jsx" head="App.jsx (excerpt)">
@@ -498,19 +500,34 @@ function App() {
     e.preventDefault()
     const target = a.pathname + a.search + a.hash
     window.history.pushState(null, '', target)
-    setRoute(getRoute())
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    showRoute(getRoute()) // sets the route and scrolls to the top
   }
   document.addEventListener('click', onClick)
   return () => document.removeEventListener('click', onClick)
 }, [])`}
       </Code>
 
+      <h2>Card image to case study image</h2>
+      <p>
+        A home page card and its case study open with the same image. Going from one to
+        the other (a card's link, the site name in the header, or back and forward),{' '}
+        <code>showRoute</code> in <code>App.jsx</code> gives both images the same{' '}
+        <code>view-transition-name</code> and swaps the page inside{' '}
+        <code>document.startViewTransition</code>, so the browser moves and reshapes the
+        image while the rest of the page cross-fades. The timing is at the end of{' '}
+        <code>src/css/layout.css</code>.
+      </p>
+      <ul>
+        <li>The swap is instant, as before, in browsers without view transitions, when the visitor asks for reduced motion, and between pages that share no image.</li>
+        <li>An image that is scrolled out of view doesn't take part: it would fly in from nowhere.</li>
+        <li>The name is on the images only for the length of the navigation, and on one element at a time.</li>
+      </ul>
+
       <h2>Registering a route</h2>
       <ol>
         <li>Create a page component in <code>src/pages/</code>.</li>
         <li>Add an entry to <code>ROUTES</code> in <code>App.jsx</code>.</li>
-        <li>Add a title to <code>STATIC_TITLES</code> and a description to <code>PAGE_DESCRIPTIONS</code>.</li>
+        <li>Add a title to <code>STATIC_TITLES</code> and a description to <code>PAGE_DESCRIPTIONS</code> in <code>src/data/routeMeta.js</code>.</li>
         <li>If the page should be hidden from search engines, add the route id to <code>INTERNAL_ROUTES</code>.</li>
       </ol>
 
@@ -536,7 +553,7 @@ function App() {
         Anywhere in the app, an anchor with <code>href="/route-id"</code> just works — the
         global click handler converts it to a pushState. Programmatic navigation is{' '}
         <code>window.history.pushState(null, '', '/route-id')</code> followed by{' '}
-        <code>setRoute(getRoute())</code>.
+        <code>showRoute(getRoute())</code>.
       </p>
     </PageWrap>
   )
@@ -575,13 +592,12 @@ function BuildDeploy() {
         workflow file lives at <code>.github/workflows/deploy.yml</code>.
       </p>
 
-      <h2>SPA fallback for clean URLs</h2>
+      <h2>A file for every route</h2>
       <p>
         Routing uses the HTML5 history API, so paths like{' '}
-        <code>/seed-library</code> need to resolve to <code>index.html</code> even on a
-        cold direct hit. GitHub Pages serves <code>404.html</code> for any path it can't
-        find, so the build copies <code>dist/index.html</code> →{' '}
-        <code>dist/404.html</code> as a postbuild step:
+        <code>/seed-library</code> need to resolve to the SPA even on a cold direct hit.
+        GitHub Pages only returns <code>200</code> for files that exist, so a postbuild
+        step writes one for every route:
       </p>
       <Code lang="json" head="package.json">
 {`"scripts": {
@@ -589,9 +605,20 @@ function BuildDeploy() {
 }`}
       </Code>
       <p>
-        The fallback script writes <code>dist/404.html</code> with identical content.
-        The HTTP status is technically <code>404</code>, but the rendered content is the
-        SPA, which then routes from <code>window.location.pathname</code>.
+        <code>scripts/spa-fallback.mjs</code> loads <code>src/data/routeMeta.js</code>{' '}
+        (the same module <code>App.jsx</code> uses) and, for each route, writes{' '}
+        <code>dist/&lt;route&gt;.html</code>: a copy of <code>index.html</code> with that
+        route's title, description, share image, and robots tag in <code>&lt;head&gt;</code>.
+        GitHub Pages serves <code>/seed-library</code> from <code>seed-library.html</code>{' '}
+        with a <code>200</code>, and link previews that don't run JavaScript (LinkedIn,
+        Slack, iMessage) read the right card. Share images come from the build manifest,
+        which the script deletes afterwards.
+      </p>
+      <p>
+        The script also writes <code>dist/404.html</code> as a plain copy, so an unknown
+        path still renders the SPA (with a <code>404</code> status) and falls back to the
+        home page. A new case study, docs page, or published blog post gets its file
+        automatically. A new static route needs its title in <code>STATIC_TITLES</code>.
       </p>
 
       <h2>RSS feed</h2>
@@ -641,6 +668,28 @@ function ColorsDoc() {
         <code>:root</code>. Components reference them as <code>var(--token)</code> — no
         hex codes scattered through component styles. Each swatch below is rendered from
         the live token, so what you see is what's deployed.
+      </p>
+      <p>
+        There are two themes. The site starts in the device's light or dark setting, and
+        the sun / moon button in the header switches it (<code>src/hooks/useTheme.js</code>; a choice that differs from the
+        device is remembered in the browser). The colors fade over 0.8s, and a second
+        press part-way turns the fade around: every token the themes change is registered
+        with <code>@property</code> at the end of <code>variables.css</code> and
+        transitions on <code>:root</code>. A new token that differs between the themes
+        needs a line there. A drawing or figure must not bake in one theme's colors: inline
+        SVGs use the tokens (see <code>src/assets/seed-method-matrix.svg</code>), and text
+        on a tint of its own color uses <code>--warn-on-tint</code> or{' '}
+        <code>--good-on-tint</code>, which darken a step on the light page. The hex
+        values and contrast ratios listed on this page are the dark theme's. The light
+        theme redefines the same tokens under{' '}
+        <code>:root[data-theme="light"]</code> in the same file: a warm paper
+        background (<code>#E8E4DA</code>, never white), near-black ink, and a dark ochre
+        for gold text. Gold as a button fill uses{' '}
+        <code>--fill-good</code> with <code>--on-fill</code> text and is the same in both
+        themes. Marks with no text on them (the progress bar, the contents marker, the
+        active carousel dot) use <code>--good</code>, so they darken with the accent on
+        the light page. Tints are written <code>rgba(var(--good-rgb), 0.12)</code> so they
+        follow the theme too.
       </p>
 
       <h2>Surfaces</h2>
@@ -1046,9 +1095,12 @@ function LayoutDoc() {
 
       <h2>Home work grid</h2>
       <p>
-        The home page lists case studies and projects in a two-column grid that spans the
-        full page width, so its left edge lines up with the hero. It drops to one column
-        at 880px. Styles live in <code>src/css/index.css</code> under <code>.work-*</code>.
+        The home page lists work in two grids. The featured case studies are large cards
+        in a two-column grid that spans the full page width, so its left edge lines up
+        with the hero; it drops to one column at 880px. Everything else sits under
+        "More work" as small cards, as many to a row as fit at 230px or wider. Styles live
+        in <code>src/css/index.css</code> under <code>.work-*</code> (large cards) and{' '}
+        <code>.more-*</code> (small cards). The numbers below are the large grid's.
       </p>
       <PropsTable rows={[
         { name: 'column-gap', type: 'desktop', default: '48px', desc: 'Space between the two columns.' },
@@ -1056,26 +1108,38 @@ function LayoutDoc() {
         { name: 'row-gap', type: '≤ 880px', default: '40px', desc: 'Single-column spacing on phones and narrow windows.' },
         { name: 'thumbnail', type: 'aspect', default: '16 / 10', desc: 'Fixed frame so screenshots of different sizes line up. Cropped from the top, except e-ink panels (shown whole) and type-only tiles.' },
       ]} />
-      <h3>Card states</h3>
+      <h3>Large cards</h3>
       <ul>
         <li>
-          <strong>At rest:</strong> no fill and a transparent 1px border, so the card sits
-          directly on the page. The bottom 50px of the thumbnail fades into{' '}
-          <code>--bg</code> through a <code>::after</code> gradient.
+          <strong>With a mouse</strong> (<code>hover: hover</code> and{' '}
+          <code>pointer: fine</code>): the card is its image. At rest the image shows with
+          the topic and date in a pill at the top, and the title and buttons on a dark band
+          at the bottom. On hover (after 0.15s) or keyboard focus, a frosted layer covers the
+          image, the title rises, and the description and tags fade in under it. The
+          description is always laid out and its height is measured
+          (<code>--reveal-h</code>), so the card never changes size.
         </li>
         <li>
-          <strong>On hover or keyboard focus</strong> (<code>:hover</code>,{' '}
-          <code>:focus-within</code>): the fill fades to <code>--surface</code> and the border
-          to <code>--rule</code>, the thumbnail fade lifts, and the image scales to 1.02.
+          <strong>On touch screens</strong> there is no hover, so the same content is
+          stacked: image, then topic, title, description, tags and buttons.
         </li>
         <li>
           <strong>Thumbnails aren't links.</strong> Cards point to different kinds of places
           (a case study, a live app, a preview), so every action is a labeled button and the
-          image is decorative. The first "open" action (live app, site, prototype, or preview) is the filled gold primary button. Everything else, including "Read the case study", is an outline.
+          image is decorative. The first "open" action (live app, site, prototype, or preview) is the filled gold primary button. Everything else, including "Case study", is an outline.
+        </li>
+      </ul>
+      <h3>Small cards</h3>
+      <ul>
+        <li>
+          Image, date, title, then the links, then the description. The links are
+          underlined text; on hover or keyboard focus the underline gives way to a hairline
+          box that hugs the text, fainter on its top and left.
         </li>
         <li>
-          All three transitions run over <code>0.4s ease</code> so they move together. The
-          border is always present (just transparent at rest), so nothing shifts on hover.
+          A small card's title is the short name. When the browser tab and link previews
+          need the full one, the entry in <code>src/data/caseStudies.js</code> sets{' '}
+          <code>pageTitle</code> as well (the WCAG Audit does).
         </li>
       </ul>
     </PageWrap>
@@ -1124,6 +1188,8 @@ function SeoMeta() {
         Case studies inherit their <code>subtitle</code> as the description and their{' '}
         <code>heroImage</code> as the OG image. Non-case-study routes (Resume, About,
         Audit, Todo, Layout Demo) have bespoke descriptions in <code>PAGE_DESCRIPTIONS</code>.
+        All of it lives in <code>src/data/routeMeta.js</code>, which also feeds the
+        per-route HTML files written at build time.
       </p>
 
       <h2>Default share image</h2>
@@ -1358,7 +1424,7 @@ export const CASE_STUDIES = [
     subtitle: 'One paragraph summary.',
     tags: ['Tag A', 'Tag B'],
     heroImage: myHero,
-    links: [{ label: 'Read the case study', href: '/my-case' }],
+    links: [{ label: 'Case study', href: '/my-case' }],
   },
 ]`}
       </Code>
@@ -1672,14 +1738,13 @@ const COMPONENT_DOCS = {
     title: 'CaseStudyHero',
     file: 'src/components/CaseStudyHero.jsx',
     blurb:
-      'Top of each case study. Eyebrow + title + subtitle + meta panel + optional hero image with corner labels.',
+      'Top of each case study. Eyebrow, title and subtitle on the left, the hero image on the right in a 16:10 frame, and the meta rows under both.',
     props: [
       { name: 'kicker', type: 'string', desc: 'Small uppercase eyebrow above the title.' },
       { name: 'title', type: 'string', required: true, desc: 'Main title.' },
       { name: 'titleEmphasis', type: 'string | ReactNode', desc: 'Trailing emphasised fragment of the title (rendered with accent color).' },
       { name: 'subtitle', type: 'string', desc: 'Lead paragraph below the title.' },
-      { name: 'meta', type: 'Array<{ label, value }>', desc: 'Right-side meta rows (project, role, year, etc.).' },
-      { name: 'corners', type: '{ topLeft?, topRight?, bottomLeft?, bottomRight? }', default: '{}', desc: 'Optional corner labels on the hero image frame.' },
+      { name: 'meta', type: 'Array<{ label, value }>', desc: 'Meta rows under the title and image (role, team, stack, etc.). Leave out anything the title or kicker already says.' },
       { name: 'heroImage', type: 'imported image', desc: 'Hero image source.' },
       { name: 'heroImageAlt', type: 'string', desc: 'Image alt text.' },
       { name: 'heroImageContain', type: 'boolean', desc: 'Use object-fit: contain instead of cover.' },

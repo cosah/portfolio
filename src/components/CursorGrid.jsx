@@ -35,9 +35,12 @@ const CELL = 40            // half of .hero-frame::before's 80px grid
 const RADIUS = 112         // reveal radius in CSS px
 const SIZE = RADIUS * 2 + 8 // canvas edge in CSS px: the circle plus a little room for the glow
 const PEAK_ALPHA = 0.7     // overall opacity at the cursor
-const SILVER = 'rgba(200, 204, 212, 0.38)'
-const SILVER_BRIGHT = 'rgba(232, 234, 238, 0.7)'
-const GOLD = 'rgba(232, 197, 71, 1)'  // --good
+// Line colors per theme: pale lines on the dark page, dark lines on the
+// light one. The glint is the page's gold (--good in dark, --good-dim in light).
+const PALETTES = {
+  dark: { line: 'rgba(200, 204, 212, 0.38)', bright: 'rgba(232, 234, 238, 0.7)', glint: '232, 197, 71' },
+  light: { line: 'rgba(74, 73, 68, 0.3)', bright: 'rgba(23, 24, 27, 0.5)', glint: '168, 135, 26' },
+}
 const BAND_GAP = 176       // distance between glints along the diagonal (px)
 const TRAVEL = 0.9         // glint travel per px of cursor movement
 const EDGE_FADE = 100      // fade-out band inside the region's right and bottom edges (px)
@@ -60,6 +63,11 @@ export default function CursorGrid({ getRegion }) {
 
     const canvas = canvasRef.current
     const ctx = canvas.getContext('2d')
+
+    // Follows the site's theme (data-theme on <html>, see useTheme.js). Read
+    // on every draw, so the header button changes the grid at once.
+    const palette = () =>
+      document.documentElement.dataset.theme === 'light' ? PALETTES.light : PALETTES.dark
 
     let dpr = 1
     const resize = () => {
@@ -102,13 +110,14 @@ export default function CursorGrid({ getRegion }) {
       const ay = my + dir * shift
       const len = BAND_GAP * 2
       const g = ctx.createLinearGradient(ax, ay, ax + dir * len, ay + dir * len)
-      const base = glowOnly ? 'rgba(232, 197, 71, 0)' : SILVER
-      const bright = glowOnly ? 'rgba(232, 197, 71, 0.35)' : SILVER_BRIGHT
+      const { line, bright: lineBright, glint } = palette()
+      const base = glowOnly ? `rgba(${glint}, 0)` : line
+      const bright = glowOnly ? `rgba(${glint}, 0.35)` : lineBright
       g.addColorStop(0, base)
       for (const c of [0.25, 0.75]) {
         g.addColorStop(c - 0.14, base)
         g.addColorStop(c - 0.06, bright)
-        g.addColorStop(c, GOLD)
+        g.addColorStop(c, `rgba(${glint}, 1)`)
         g.addColorStop(c + 0.06, bright)
         g.addColorStop(c + 0.14, base)
       }

@@ -124,7 +124,6 @@ export default function Mintify({ onHome }) {
         titleEmphasis="We rebuilt them."
         subtitle="A student consulting engagement to redesign two proposed court forms intended to give Michigan debt defendants a usable path into the legal process, serving a real government client with a 10-person cross-functional team."
         meta={META}
-        corners={{ tl: '+ 00.00', tr: 'TABLING POSTER', bl: 'MINTIFY × MSCJFA', br: 'FALL 2025' }}
         heroImage={imgHeroPoster}
         heroImageAlt="Mintify tabling poster: Help everyday people navigate court. Grab a drink or a snack and talk with us for a few minutes."
         heroImageContain

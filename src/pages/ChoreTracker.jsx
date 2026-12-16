@@ -35,13 +35,11 @@ const REPO = 'https://github.com/antshep-umich/si526-team'
 const DASHBOARD = 'https://antshep-umich.github.io/si526-team/'
 
 const META = [
-  { label: 'Project', value: 'Shared Chore Tracker' },
   { label: 'Course', value: 'SI 526 · PM + UX + Dev Agile Collab Lab' },
   { label: 'Team', value: 'Team JAALS · 5 people' },
   { label: 'Role', value: 'Lead developer, plus one sprint each as UX and PM' },
   { label: 'Stack', value: 'React, Express, Postgres' },
   { label: 'Duration', value: 'Sprint 0 + 4 sprints' },
-  { label: 'Year', value: 'Fall 2026' },
 ]
 
 const SECTIONS = [
@@ -74,9 +72,9 @@ const NEEDS = [
 
 // The product vision board's business goals, in its order.
 const BUSINESS_GOALS = [
-  { phase: '01', work: 'Acquiring market share in the co-living marketplace.' },
-  { phase: '02', work: 'Monetization through advertising household-related products (organization, cleaning, upkeep).' },
-  { phase: '03', work: 'User growth and network: users onboard other users.' },
+  { phase: 'Market share', work: 'Acquiring market share in the co-living marketplace.' },
+  { phase: 'Monetization', work: 'Monetization through advertising household-related products (organization, cleaning, upkeep).' },
+  { phase: 'Growth', work: 'User growth and network: users onboard other users.' },
 ]
 
 // From the product vision board's competitors and alternatives table.
@@ -151,9 +149,9 @@ const WORKFLOW_NOTES = [
 
 // From the final presentation's Process Tips slide.
 const PROCESS_TIPS = [
-  { phase: '01', work: 'Define the MVP early (create chores, view a shared list, mark chores complete).' },
-  { phase: '02', work: 'Work in a shared GitHub repo, so everyone\'s changes live in one place.' },
-  { phase: '03', work: 'Figure out and build design systems early, so that future designs can build off of them.' },
+  { phase: 'MVP first', work: 'Define the MVP early (create chores, view a shared list, mark chores complete).' },
+  { phase: 'One repo', work: 'Work in a shared GitHub repo, so everyone\'s changes live in one place.' },
+  { phase: 'Design system early', work: 'Figure out and build design systems early, so that future designs can build off of them.' },
 ]
 
 // From the final presentation's Underlying Tech and Deployment slides.
@@ -174,9 +172,9 @@ const BUILD_STATS = [
 
 // From the final presentation's User Testing slides.
 const TEST_LIMITS = [
-  { phase: '01', work: 'We wrote the test protocol before the app was fully finished, so it didn\'t cover everything we built.' },
-  { phase: '02', work: 'Recruiting user testers was difficult.' },
-  { phase: '03', work: 'Loading issues during one test made it difficult to differentiate design vs performance problems.' },
+  { phase: 'Protocol', work: 'We wrote the test protocol before the app was fully finished, so it didn\'t cover everything we built.' },
+  { phase: 'Recruiting', work: 'Recruiting user testers was difficult.' },
+  { phase: 'Loading', work: 'Loading issues during one test made it difficult to differentiate design vs performance problems.' },
 ]
 
 const ROLES = [
@@ -206,7 +204,6 @@ export default function ChoreTracker({ onHome }) {
         titleEmphasis="a record of who did what."
         subtitle="Shared Chore Tracker is a mobile web app for people who live together. Five of us, Team JAALS, designed and built it in one semester of agile sprints."
         meta={META}
-        corners={{ tl: '+ 00.00', tr: 'MOBILE WEB · 402 × 874', bl: 'SHARED CHORE TRACKER', br: 'FALL 2026 · SI 526' }}
         heroImage={imgHero}
         heroImageAlt="Five screens from Shared Chore Tracker side by side: chore preferences, the Add chore form, the household chore list, the month schedule and the household chore history"
       />
@@ -455,7 +452,7 @@ export default function ChoreTracker({ onHome }) {
           </div>
           <ContribGrid items={ROLES} />
           <h3>Proudest team accomplishments</h3>
-          <ContribGrid items={PROUD.map((work, i) => ({ phase: String(i + 1).padStart(2, '0'), work }))} />
+          <ContribGrid items={PROUD.map((work) => ({ work }))} />
         </div>
 
         </main>

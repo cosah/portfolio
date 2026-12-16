@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { CASE_STUDIES } from '../data/caseStudies'
+import { useTheme } from '../hooks/useTheme'
 
 export default function Navbar({
   onHome,       // (unused now that anchors handle navigation, kept for API compatibility)
@@ -20,6 +21,7 @@ export default function Navbar({
   const [dropdownOpen, setDropdownOpen] = useState(false)
   // Ref to the dropdown wrapper, used by the outside-click detection effect.
   const dropdownRef = useRef(null)
+  const [theme, toggleTheme] = useTheme()
 
   // Scroll progress effect. Listens for scroll and resize so we recompute
   // when the user scrolls or when the page height changes (e.g. images
@@ -158,6 +160,38 @@ export default function Navbar({
           {label ? <span aria-hidden="true">{` / ${label}`}</span> : ''}
         </span>
         <span className="nav-links">
+          {/* One button, not a two-position switch. It shows the theme a
+              press switches to: a sun in the dark theme, a moon in the
+              light one. The label says the same for screen readers. The
+              icon is "lit": drawn and filled in the theme's accent. */}
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={toggleTheme}
+            aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+            title={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="currentColor"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              {theme === 'light' ? (
+                <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" />
+              ) : (
+                <>
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5" />
+                </>
+              )}
+            </svg>
+          </button>
           <a href="/about">About</a>
           <a href="/blog">Blog</a>
           <a href="/resume">Resume</a>

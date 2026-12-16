@@ -15,6 +15,47 @@
   --warn: #FF7C3A;
   --warn-dim: #8F4A22;
   --info: #6BB3FF;
+  --ok: #95C76E;
+
+  /* The same colors as "r, g, b", for tints: rgba(var(--good-rgb), 0.12). */
+  --bg-rgb: 14, 15, 17;
+  --good-rgb: 232, 197, 71;
+  --warn-rgb: 255, 124, 58;
+  --info-rgb: 107, 179, 255;
+  --ok-rgb: 149, 199, 110;
+
+  /* Gold as a button fill is the same bright gold in both themes, with
+     dark text on it. --good is the accent everywhere else (text, and marks
+     with no text on them: the progress bar, the contents marker, the
+     active carousel dot), which has to darken on a light page. */
+  --fill-good: #E8C547;
+  --fill-good-hover: #F0D35F;
+  --fill-good-edge: #E8C547;
+  --on-fill: #0E0F11;
+  --info-hover: #8FC7FF;
+  --warn-hover: #FF9258;
+  /* Text sitting on a tint of its own color (tags, chips). The same as
+     --warn and --good here; a step darker on the light page, where the
+     tint eats into the contrast. */
+  --warn-on-tint: #FF7C3A;
+  --good-on-tint: #E8C547;
+
+  /* Pieces that sit on top of a screenshot (home page cards). */
+  --glass: rgba(14, 15, 17, 0.7);
+  --glass-solid: rgba(14, 15, 17, 0.95);
+  --glass-edge: rgba(255, 255, 255, 0.07);
+  --chip: rgba(255, 255, 255, 0.1);
+  --chip-award: rgba(14, 15, 17, 0.6);
+  --pill-edge: transparent;
+  /* Shadows keep one shape in both themes; only their colors change (clear
+     in the dark theme), so they can fade with everything else. */
+  --pill-shadow-near: transparent;
+  --pill-shadow-far: transparent;
+  --thumb-shadow-near: transparent;
+  --thumb-shadow-far: transparent;
+  --pill-shadow: 0 1px 2px var(--pill-shadow-near), 0 6px 16px -4px var(--pill-shadow-far);
+  --thumb-shadow: 0 1px 2px var(--thumb-shadow-near), 0 8px 20px -8px var(--thumb-shadow-far);
+  --img-dim: 0.9;
 
   --serif: 'Libron', Georgia, serif;
   --sans: 'Inter', system-ui, sans-serif;
@@ -26,4 +67,132 @@
   --rail-gap: 40px;
 
   color-scheme: dark;
+}
+
+/* Light theme. index.html sets data-theme on <html> before the first paint:
+   the visitor's choice from the header button if they made one, otherwise
+   the device setting (src/hooks/useTheme.js). The page is a warm paper tone
+   (the dark theme's ink, dimmed a step), never white. Every text color is
+   at least 4.5:1 on --bg and on --surface. */
+:root[data-theme="light"] {
+  --bg: #E8E4DA;
+  --surface: #F1EEE6;
+  --surface-2: #DEDACE;
+  --surface-3: #D3CDC0;
+  --rule: #CBC5B7;
+  --rule-strong: #A39C8C;
+
+  --ink: #17181B;
+  --ink-mid: #4A4944;
+  --ink-soft: #615F59;
+
+  --good: #715400;
+  --good-dim: #A8871A;
+  --warn: #A33D0A;
+  --warn-dim: #CF8D66;
+  --info: #19569A;
+  --ok: #3A6619;
+
+  --bg-rgb: 232, 228, 218;
+  --good-rgb: 113, 84, 0;
+  --warn-rgb: 163, 61, 10;
+  --info-rgb: 25, 86, 154;
+  --ok-rgb: 58, 102, 25;
+
+  --on-fill: #17181B;
+  --fill-good-edge: #8F7312;
+  --info-hover: #134378;
+  --warn-hover: #7F2F07;
+  --warn-on-tint: #7F2F07;
+  --good-on-tint: #624900;
+
+  --glass: rgba(241, 238, 230, 0.82);
+  --glass-solid: rgba(241, 238, 230, 0.96);
+  --glass-edge: rgba(23, 24, 27, 0.08);
+  --chip: rgba(241, 238, 230, 0.72);
+  --chip-award: rgba(241, 238, 230, 0.85);
+  --pill-edge: rgba(23, 24, 27, 0.2);
+  --pill-shadow-near: rgba(23, 24, 27, 0.18);
+  --pill-shadow-far: rgba(23, 24, 27, 0.28);
+  --thumb-shadow-near: rgba(23, 24, 27, 0.1);
+  --thumb-shadow-far: rgba(23, 24, 27, 0.22);
+  --img-dim: 1;
+
+  color-scheme: light;
+}
+
+/* ============================================================
+   THE FADE BETWEEN THEMES
+   Every token the light theme changes is registered with its type below,
+   which is what lets the browser fade it from one value to the other
+   (a plain custom property can only jump). The transition is on :root, so
+   switching data-theme fades the whole site over 0.8s, and switching back
+   part-way turns around from wherever the colors are. Nothing covers the
+   page while it runs, so the header button and everything else keep
+   working. Browsers that don't know @property just switch.
+
+   A new token that differs between the themes needs a line here and its
+   name in the transition list; initial-value is its dark value.
+   ============================================================ */
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #0E0F11; }
+@property --surface { syntax: '<color>'; inherits: true; initial-value: #16181B; }
+@property --surface-2 { syntax: '<color>'; inherits: true; initial-value: #1D1F23; }
+@property --surface-3 { syntax: '<color>'; inherits: true; initial-value: #25282D; }
+@property --rule { syntax: '<color>'; inherits: true; initial-value: #2A2D32; }
+@property --rule-strong { syntax: '<color>'; inherits: true; initial-value: #3B3F46; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #F2EFE8; }
+@property --ink-mid { syntax: '<color>'; inherits: true; initial-value: #A4A29A; }
+@property --ink-soft { syntax: '<color>'; inherits: true; initial-value: #8A8A87; }
+@property --good { syntax: '<color>'; inherits: true; initial-value: #E8C547; }
+@property --good-dim { syntax: '<color>'; inherits: true; initial-value: #9B8224; }
+@property --warn { syntax: '<color>'; inherits: true; initial-value: #FF7C3A; }
+@property --warn-dim { syntax: '<color>'; inherits: true; initial-value: #8F4A22; }
+@property --info { syntax: '<color>'; inherits: true; initial-value: #6BB3FF; }
+@property --bg-rgb { syntax: '<number>#'; inherits: true; initial-value: 14, 15, 17; }
+@property --good-rgb { syntax: '<number>#'; inherits: true; initial-value: 232, 197, 71; }
+@property --warn-rgb { syntax: '<number>#'; inherits: true; initial-value: 255, 124, 58; }
+@property --info-rgb { syntax: '<number>#'; inherits: true; initial-value: 107, 179, 255; }
+@property --warn-on-tint { syntax: '<color>'; inherits: true; initial-value: #FF7C3A; }
+@property --good-on-tint { syntax: '<color>'; inherits: true; initial-value: #E8C547; }
+@property --ok { syntax: '<color>'; inherits: true; initial-value: #95C76E; }
+@property --ok-rgb { syntax: '<number>#'; inherits: true; initial-value: 149, 199, 110; }
+@property --on-fill { syntax: '<color>'; inherits: true; initial-value: #0E0F11; }
+@property --fill-good-edge { syntax: '<color>'; inherits: true; initial-value: #E8C547; }
+@property --info-hover { syntax: '<color>'; inherits: true; initial-value: #8FC7FF; }
+@property --warn-hover { syntax: '<color>'; inherits: true; initial-value: #FF9258; }
+@property --glass { syntax: '<color>'; inherits: true; initial-value: rgba(14, 15, 17, 0.7); }
+@property --glass-solid { syntax: '<color>'; inherits: true; initial-value: rgba(14, 15, 17, 0.95); }
+@property --glass-edge { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.07); }
+@property --chip { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.1); }
+@property --chip-award { syntax: '<color>'; inherits: true; initial-value: rgba(14, 15, 17, 0.6); }
+@property --pill-edge { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --pill-shadow-near { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --pill-shadow-far { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --thumb-shadow-near { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --thumb-shadow-far { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --img-dim { syntax: '<number>'; inherits: true; initial-value: 0.9; }
+
+:root {
+  transition-property:
+    --bg, --surface, --surface-2, --surface-3, --rule, --rule-strong, --ink,
+    --ink-mid, --ink-soft, --good, --good-dim, --warn, --warn-dim, --info,
+    --bg-rgb, --good-rgb, --warn-rgb, --info-rgb, --on-fill, --fill-good-edge,
+    --info-hover, --warn-hover, --glass, --glass-solid, --glass-edge, --chip,
+    --chip-award, --pill-edge, --pill-shadow-near, --pill-shadow-far,
+    --thumb-shadow-near, --thumb-shadow-far, --img-dim,
+    --ok, --ok-rgb, --warn-on-tint, --good-on-tint;
+  transition-duration: 0.8s;
+  transition-timing-function: ease;
+}
+/* While the tokens fade (useTheme.js adds the class), nothing else runs a
+   transition of its own: an element that eases its color over 0.15s would
+   chase the moving token and finish late, so the page would fade unevenly. */
+:root.theme-fading body,
+:root.theme-fading body *,
+:root.theme-fading body *::before,
+:root.theme-fading body *::after {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { transition: none; }
 }

@@ -9,6 +9,11 @@ export default defineConfig({
   // `vite preview`, so leaving it always-on here is safe.
   plugins: [react(), blogWriter()],
   base: '/',
+  build: {
+    // scripts/spa-fallback.mjs reads the manifest to find each share
+    // image's hashed file name, then deletes it from dist/.
+    manifest: true,
+  },
   server: {
     // Image uploads land in public/blog-assets/. Without this, each
     // upload adds a file Vite can't scope to an HMR boundary, so it

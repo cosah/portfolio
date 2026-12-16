@@ -49,14 +49,6 @@
   gap: 64px;
   align-items: end;
 }
-.home-header .home-eyebrow {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--good);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin-bottom: 20px;
-}
 .home-header h1 {
   font-family: var(--serif);
   font-size: clamp(48px, 7vw, 88px);
@@ -79,16 +71,16 @@
 }
 .home-header .home-meta {
   font-family: var(--mono);
-  font-size: 11px;
-  color: var(--ink-soft);
+  font-size: 12.5px;
+  color: var(--ink-mid);
   border-left: 1px solid var(--rule-strong);
   padding-left: 20px;
 }
 .home-header .home-meta .row {
   display: grid;
-  grid-template-columns: 90px 1fr;
+  grid-template-columns: 100px 1fr;
   gap: 16px;
-  padding: 5px 0;
+  padding: 7px 0;
 }
 .home-header .home-meta .row strong {
   color: var(--ink);
@@ -233,8 +225,16 @@
   text-transform: uppercase;
   margin-bottom: 8px;
 }
+/* Title, description and buttons. A column of its own so the image cards
+   below can seat it at the bottom of the image. */
+.work-foot {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
 .work-term {
   color: var(--ink-soft);
+  margin-left: 10px;
 }
 .work-title {
   font-family: var(--serif);
@@ -272,7 +272,7 @@
   letter-spacing: 0.02em;
 }
 .work-award {
-  background: rgba(232, 197, 71, 0.12);
+  background: rgba(var(--good-rgb), 0.12);
   color: var(--good);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -305,9 +305,9 @@
   color: var(--good);
 }
 .work-link.is-primary {
-  background: var(--good);
-  border-color: var(--good);
-  color: var(--bg);
+  background: var(--fill-good);
+  border-color: var(--fill-good-edge);
+  color: var(--on-fill);
   font-weight: 600;
 }
 .work-link.is-primary:hover {
@@ -315,8 +315,284 @@
   color: var(--good);
 }
 
+/* The short description only shows where space is tight (see below). */
+.work-desc.is-short { display: none; }
+
+/* ----- Image cards (hover devices) -----
+   EXPERIMENT. With a mouse, a featured card is the image. At rest it shows
+   the eyebrow in a pill at the top, and the title and buttons on a dark
+   band at the bottom. On hover, or when keyboard focus is inside the
+   card, the image frosts over, the title rises, and the short description
+   and tags open under it. Touch screens can't hover, so they keep the
+   stacked layout above. */
+@media (hover: hover) and (pointer: fine) {
+  .work-card {
+    position: relative;
+    overflow: clip;
+    background-color: var(--surface-2);
+    border-color: var(--rule);
+    transition: border-color 0.3s ease;
+  }
+  .work-card:hover,
+  .work-card:focus-within {
+    background-color: var(--surface-2);
+    border-color: var(--rule-strong);
+  }
+
+  .work-card .work-thumb {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+  .work-card:hover .work-thumb img { transform: none; }
+  /* Screenshots are mostly light, so they sit 10% darker on the dark page
+     (--img-dim is 1 in the light theme). */
+  .work-card .work-thumb img { filter: brightness(var(--img-dim)); }
+  /* Frosted glass over the whole image on hover: a dark tint plus a
+     backdrop blur, so text in a screenshot can't compete with the card's
+     own text. Measured over the lightest screenshot (Seed Library, nearly
+     white): title and description 7.0:1, tags 5.3:1. Re-measure before
+     lightening the tint or the tag fill. */
+  .work-card .work-thumb::after {
+    top: 0;
+    height: auto;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(13px) saturate(1.3);
+    backdrop-filter: blur(13px) saturate(1.3);
+    box-shadow: inset 0 0 0 1px var(--glass-edge);
+    opacity: 0;
+    z-index: 1;
+    transition: opacity 0.2s ease;
+  }
+  .work-card:hover .work-thumb::after,
+  .work-card:focus-within .work-thumb::after {
+    opacity: 1;
+  }
+  /* The type-only thumbnail keeps its words clear of the buttons. */
+  .work-card .work-thumb.is-text { align-items: center; }
+
+  /* The body sets the card's shape: 16:10 by default, taller when the
+     text needs more room, and stretched to match the tallest card in its
+     row. The ratio lives here and not on the card because a grid item
+     with an aspect ratio won't stretch to its row. */
+  .work-body {
+    position: relative;
+    z-index: 1;
+    aspect-ratio: 16 / 10;
+    flex: 1 0 auto;
+    padding: 20px;
+  }
+  /* --pill-edge and --pill-shadow only show in the light theme, where a
+     paper-colored pill needs an edge to lift off a light screenshot. */
+  .work-card-eyebrow {
+    align-self: flex-start;
+    background: var(--bg);
+    padding: 5px 9px;
+    border: 1px solid var(--pill-edge);
+    box-shadow: var(--pill-shadow);
+    border-radius: 3px;
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+  .work-term { color: var(--ink-mid); }
+
+  /* Title, description, tags and buttons sit at the bottom of the image.
+     The description is always laid out, so the card is sized for its
+     hover state and nothing moves around it. At rest the title is moved
+     down over the hidden description by its height (--reveal-h, measured
+     in Home.jsx); on hover it goes back up and the description fades in. */
+  .work-foot {
+    position: relative;
+    z-index: 0;
+    flex: 0 0 auto;
+    margin-top: auto;
+  }
+  /* A dark band behind the resting title and buttons, fading out above
+     the title. It follows the title's height, so a two-line title is
+     covered too. Measured over the lightest screenshot (Seed Library):
+     title 13:1 or better. On hover the glass takes over and this fades. */
+  .work-foot::before {
+    content: "";
+    position: absolute;
+    left: -20px;
+    right: -20px;
+    bottom: -20px;
+    top: calc(var(--reveal-h, 0px) - 56px);
+    background: linear-gradient(to top, rgba(var(--bg-rgb), 0.9) calc(100% - 56px), transparent);
+    pointer-events: none;
+    z-index: -1;
+    transition: opacity 0.2s ease;
+  }
+  .work-card:hover .work-foot::before,
+  .work-card:focus-within .work-foot::before {
+    opacity: 0;
+  }
+  .work-title {
+    margin-bottom: 0;
+    transform: translateY(var(--reveal-h, 0px));
+    /* Fast out of the gate, soft landing: the title has a long way to go. */
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .work-card:hover .work-title,
+  .work-card:focus-within .work-title {
+    transform: none;
+  }
+  .work-reveal {
+    padding-top: 10px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .work-card:hover .work-reveal,
+  .work-card:focus-within .work-reveal {
+    opacity: 1;
+  }
+  /* Wait 0.15s before revealing on hover, so cards don't flash as the
+     mouse crosses the grid. Leaving has no delay, and neither does
+     keyboard focus, which is always deliberate. */
+  .work-card:hover:not(:focus-within) .work-reveal,
+  .work-card:hover:not(:focus-within) .work-title,
+  .work-card:hover:not(:focus-within) .work-foot::before,
+  .work-card:hover:not(:focus-within) .work-thumb::after {
+    transition-delay: 0.15s;
+  }
+  .work-desc { color: var(--ink); margin-bottom: 14px; }
+  .work-desc.has-short { display: none; }
+  .work-desc.is-short { display: block; }
+  .work-tags { margin-bottom: 0; }
+  .work-links { margin-top: 18px; }
+  .work-tag {
+    background: var(--chip);
+    color: var(--ink);
+    padding: 3px 7px;
+    border: 1px solid var(--pill-edge);
+  }
+  /* Gold on its usual gold tint measured 3.9:1 over a white screenshot.
+     A dark chip brings it up. */
+  .work-award {
+    background: var(--chip-award);
+    padding: 3px 7px;
+    border: 1px solid var(--pill-edge);
+  }
+
+  /* Outline buttons get a solid fill so they read on any screenshot. */
+  .work-link {
+    background: var(--bg);
+    box-shadow: var(--pill-shadow);
+  }
+
+  /* No glass for people who ask their system for less transparency or
+     more contrast, or in a browser without backdrop blur: a near-solid
+     overlay and solid tags instead. */
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .work-card .work-thumb::after {
+      background: var(--glass-solid);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .work-tag { background: var(--surface-3); }
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .work-card .work-thumb::after { background: var(--glass-solid); }
+  }
+}
+
+/* ----- More work: smaller cards under the featured grid ----- */
+.more-eyebrow { margin-top: 96px; }
+.more-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  column-gap: 28px;
+  row-gap: 40px;
+}
+.more-card {
+  display: flex;
+  flex-direction: column;
+}
+.more-card .work-thumb {
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  box-shadow: var(--thumb-shadow);
+}
+/* No fade into the page here: the small thumbnails keep a hard edge. */
+.more-card .work-thumb::after { content: none; }
+.more-card .work-thumb img { filter: brightness(var(--img-dim)); }
+.more-card .work-thumb.is-text { padding: 14px; }
+.more-card .work-thumb-text .big { font-size: 26px; }
+.more-card .work-thumb-text .small { font-size: 9px; }
+.more-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding-top: 14px;
+}
+.more-card-eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--good);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.more-title {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.more-desc {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-mid);
+}
+/* Links sit right under the title. The row is pulled left by the links'
+   own padding and border, so their text lines up with the title. */
+.more-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0 0 10px -4px;
+}
+/* An underlined text link at rest. On hover or keyboard focus it gets a
+   hairline box that hugs the text: one pixel on the right and bottom, and
+   a fainter pixel on the top and left so those two sides read thinner. */
+.more-link {
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  padding: 0 3px;
+  border: 1px solid transparent;
+  border-radius: 1px;
+  background: transparent;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.more-link.is-primary {
+  color: var(--good);
+  text-decoration-color: var(--good-dim);
+}
+.more-link:hover,
+.more-link:focus-visible {
+  color: var(--good);
+  border-color: rgba(var(--good-rgb), 0.4) var(--good) var(--good) rgba(var(--good-rgb), 0.4);
+  text-decoration-color: transparent;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .work-card:hover .work-thumb img { transform: none; }
+  .work-thumb::after,
+  .work-foot::before,
+  .work-title,
+  .work-reveal { transition: none; }
 }
 
 .home-footer {
@@ -353,6 +629,7 @@
   .home-header .home-meta { border-left: none; padding-left: 0; }
   .work-section { padding: 48px 16px 24px; }
   .work-grid { grid-template-columns: 1fr; row-gap: 40px; }
+  .more-eyebrow { margin-top: 64px; }
   .home-footer { padding: 24px; flex-direction: column; gap: 12px; }
   .home-corner-links { top: 16px; right: 20px; }
 }
