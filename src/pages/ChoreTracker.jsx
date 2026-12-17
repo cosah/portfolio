@@ -19,6 +19,8 @@ import TableOfContents from '../components/TableOfContents'
 import CaseStudyFooter from '../components/CaseStudyFooter'
 
 import imgHero from '../assets/chore-tracker/hero.jpg'
+import imgDemoPoster from '../assets/chore-tracker/demo-poster.jpg'
+import imgDemoStart from '../assets/chore-tracker/demo-start.jpg'
 import imgChoreList from '../assets/chore-tracker/chore-list.jpg'
 import imgAddChore from '../assets/chore-tracker/add-chore.jpg'
 import imgPreferences from '../assets/chore-tracker/preferences.jpg'
@@ -192,6 +194,20 @@ const PROUD = [
   'Met the goals of our final sprint despite having a larger workload and holiday schedules',
 ]
 
+// The marketing video, in a phone over the hero image. The files are the
+// team's screen recording cropped to the app (public/): the whole video
+// with its narration and captions, and a small silent cut for the hero
+// that skips the Log in screen.
+const HERO_VIDEO = {
+  src: `${import.meta.env.BASE_URL}chore-tracker-demo.mp4`,
+  startPoster: imgDemoStart,
+  preview: `${import.meta.env.BASE_URL}chore-tracker-demo-preview.mp4`,
+  poster: imgDemoPoster,
+  captions: `${import.meta.env.BASE_URL}chore-tracker-demo.vtt`,
+  title: 'Shared Chore Tracker marketing video',
+  length: '45 seconds',
+}
+
 export default function ChoreTracker({ onHome }) {
   return (
     <div className="case-study-page">
@@ -206,6 +222,7 @@ export default function ChoreTracker({ onHome }) {
         meta={META}
         heroImage={imgHero}
         heroImageAlt="Five screens from Shared Chore Tracker side by side: chore preferences, the Add chore form, the household chore list, the month schedule and the household chore history"
+        heroVideo={HERO_VIDEO}
       />
 
       <div className="case-study-layout">
@@ -225,10 +242,6 @@ export default function ChoreTracker({ onHome }) {
             </p>
           </div>
         </div>
-
-        {/* Marketing video: add public/chore-tracker-demo.mp4, then put a
-            VideoSection here (see TheDiag.jsx sec-12) and a 'Video' entry
-            in SECTIONS. */}
 
         <div className="section" id="sec-2">
           <SectionLabel num={2}>Product/market fit</SectionLabel>

@@ -2,9 +2,11 @@
 // title and subtitle sit on the left and the hero image on the right, in
 // the same 16:10 frame as the home page cards. The facts ("role: ...")
 // run in a row under both. On narrow screens the image comes first.
+// A case study with a video gets it in a phone over the image (HeroVideo).
 
 import { useState } from 'react'
 import Lightbox from './Lightbox'
+import HeroVideo from './HeroVideo'
 
 export default function CaseStudyHero({
   kicker,           // tiny eyebrow above the title
@@ -16,6 +18,7 @@ export default function CaseStudyHero({
   heroImageAlt,
   heroImageContain, // toggle object-fit: contain (vs default cover)
   heroLabel,
+  heroVideo,        // { src, startPoster, preview, poster, captions, title, length }: see HeroVideo
 }) {
   const [open, setOpen] = useState(false)
 
@@ -37,6 +40,7 @@ export default function CaseStudyHero({
           // Draft state: text inside the frame as a label.
           heroLabel && <span aria-hidden="true">[ {heroLabel} ]</span>
         )}
+        {heroImage && heroVideo && <HeroVideo {...heroVideo} />}
       </div>
       {heroImage && (
         <Lightbox

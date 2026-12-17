@@ -238,6 +238,177 @@
 /* The grid is only for the empty frame; nothing is drawn over an image. */
 .hero-frame.has-image::before { content: none; }
 
+/* ============================
+   HERO VIDEO (HeroVideo.jsx)
+   A phone over the hero image, playing a silent cut of the video under a
+   play button. The image behind is dimmed so the phone reads, and still
+   opens its lightbox around it. Pressing play opens the same phone large,
+   in a dialog over the page, with the whole video and its sound.
+
+   Coming from the home page the whole frame travels (App.jsx heroImage),
+   so the phone fades in while the image is on its way.
+
+   The phone's parts are sized in cqw (hundredths of the phone's width),
+   so the bezel, corners and island keep their proportions at any size.
+============================ */
+@keyframes hero-video-in { from { opacity: 0; } }
+.hero-video {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(var(--bg-rgb), 0.6);
+  backdrop-filter: blur(2px);
+  /* Presses outside the phone go to the image underneath. */
+  pointer-events: none;
+  /* Done before the image's travel from the home card is (0.75s). */
+  animation: hero-video-in 0.6s ease both;
+}
+.phone {
+  /* A phone is black whatever the theme. */
+  --phone-bezel: #101114;
+  --phone-edge: #3a3c42;
+  position: relative;
+  display: block;
+  height: 90%;
+  /* The screen is 720 x 1482 with a 3.4cqw bezel on every side. */
+  aspect-ratio: 100 / 198.64;
+  container-type: inline-size;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.hero-video .phone {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.phone-body {
+  position: absolute;
+  inset: 0;
+  border-radius: 15cqw;
+  background: var(--phone-bezel);
+  box-shadow:
+    0 0 0 1px var(--phone-edge),
+    0 14px 40px rgba(0, 0, 0, 0.5);
+}
+.phone-screen {
+  position: absolute;
+  inset: 3.4cqw;
+  border-radius: 11.6cqw;
+  overflow: hidden;
+  background: var(--phone-bezel);
+}
+/* The island. The app keeps its top 17cqw clear, so it covers nothing. */
+.phone-screen::after {
+  content: "";
+  position: absolute;
+  top: 2.6cqw;
+  left: 50%;
+  width: 27cqw;
+  height: 7.6cqw;
+  border-radius: 4cqw;
+  background: var(--phone-bezel);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.phone-screen video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+.phone-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* Never smaller than a comfortable press, however small the phone. */
+  width: clamp(44px, 36cqw, 68px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--fill-good);
+  color: var(--on-fill);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, -50%);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.phone-play svg { width: 46%; height: 46%; }
+.phone:hover .phone-play {
+  background: var(--fill-good-hover);
+  transform: translate(-50%, -50%) scale(1.08);
+}
+.phone:focus-visible { outline: none; }
+.phone:focus-visible .phone-body {
+  outline: 2px solid var(--good);
+  outline-offset: 3px;
+}
+
+/* Pauses the silent preview; in the frame's corner, out of the phone's way. */
+.hero-video-pause {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: rgba(var(--bg-rgb), 0.8);
+  color: var(--ink);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.hero-video-pause svg { width: 16px; height: 16px; }
+.hero-video-pause:hover { border-color: var(--good); color: var(--good); }
+.hero-video-pause:focus-visible { outline: 2px solid var(--good); outline-offset: 2px; }
+
+.video-dialog {
+  /* The site's reset zeroes margins, which is what centres a dialog. */
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+}
+.video-dialog::backdrop {
+  background: rgba(var(--bg-rgb), 0.7);
+  backdrop-filter: blur(6px);
+}
+.phone--large {
+  /* As tall as the screen allows, or as wide as a narrow one allows. */
+  height: min(90dvh, calc((100vw - 40px) * 1.9864));
+}
+.video-dialog-close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.video-dialog-close:hover { border-color: var(--good); color: var(--good); }
+.video-dialog-close:focus-visible { outline: 2px solid var(--good); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-video { animation: none; }
+  .phone-play { transition: none; }
+}
+
 /* The wrapper stays in the markup for grouping, but its two children are
    placed on the hero's grid themselves. */
 .hero-meta { display: contents; }

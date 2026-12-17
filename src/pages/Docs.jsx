@@ -1777,6 +1777,7 @@ const COMPONENT_DOCS = {
       { name: 'heroImageAlt', type: 'string', desc: 'Image alt text.' },
       { name: 'heroImageContain', type: 'boolean', desc: 'Use object-fit: contain instead of cover.' },
       { name: 'heroLabel', type: 'string', desc: 'Optional bottom label on the image (e.g. award).' },
+      { name: 'heroVideo', type: '{ src, startPoster, preview, poster, captions, title, length }', desc: 'A video in a phone over the hero image (HeroVideo.jsx). preview is a small silent cut that plays there by itself, under a play button, with a pause button in the corner; under reduced motion it shows poster and waits. src is the whole video with sound (an mp4 cropped to the phone screen, 720 × 1482): pressing play opens it large in a dialog, from the beginning. startPoster is its first frame, captions a WebVTT file. Coming from the home page the phone fades in while the image travels. Only the Chore Tracker has one.' },
     ],
     usage: `<CaseStudyHero
   kicker="BSI UX Capstone"

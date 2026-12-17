@@ -153,7 +153,14 @@ function onScreen(el) {
   return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight
 }
 
-const heroImage = () => document.querySelector('.hero-frame img')
+// A case study's hero image. When a phone with a video lies over it
+// (HeroVideo), the whole frame travels, so the phone comes and goes with
+// the image.
+function heroImage() {
+  const frame = document.querySelector('.hero-frame')
+  if (!frame) return null
+  return frame.querySelector('.hero-video') ? frame : frame.querySelector('.zoom-trigger img')
+}
 
 // The home page card for a case study is the card holding a link to it.
 function cardImage(id) {
