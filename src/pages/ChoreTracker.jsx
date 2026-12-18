@@ -363,12 +363,17 @@ export default function ChoreTracker({ onHome }) {
           <h3>Getting used to new tools</h3>
           <div className="body-text">
             <p>Many people were new to tools such as Jira; starting off the project after only one session on how to use Jira was a bit fast and caused a few problems in our reports, such as getting an accurate velocity report.</p>
-            <p>Over the course of the project, our team slowly adapted to the change and we grew more confident in our skills and navigating the backlog.</p>
+            <p>Over the course of the project, our team slowly adapted and grew more confident navigating the backlog and estimating story points. By our third sprint, our velocity report looked correct for the first time. Working through these issues together helped us feel much more comfortable with Jira by the end of the semester.</p>
           </div>
           <h3>Developer roles</h3>
           <div className="body-text">
             <p>Many people in our team weren't as confident in their development skills, so it was a bit harder to navigate things such as the dev work and even calculating the estimated points needed for each sprint.</p>
-            <p>However, this was quickly solved with team communication and the use of external resources, such as AI. Our team was able to use AI effectively to solve problems and help us understand more of the dev work. Communication amongst team members also really helped us know where everyone stood and if any help was needed.</p>
+            <p>However, this was quickly solved with team communication and the use of external resources, such as AI. Our team was able to use AI effectively to solve problems and better understand the dev work. Developers also paired up and reached out to each other and other team members when they got stuck, which helped us know where everyone stood and whether any help was needed.</p>
+          </div>
+          <h3>Busy schedules</h3>
+          <div className="body-text">
+            <p>Everyone on our team had different class and work schedules, so it was difficult to find times when we could all meet. Because of this, our tasks often didn't get started until several days into the sprint, which gave us less time to collaborate and make changes. Holidays, illnesses, and Thanksgiving break later in the semester also made it harder to meet and stay on track.</p>
+            <p>However, our team adjusted by giving each other flexibility when needed and switching to hybrid stand-ups, which worked better for everyone's schedules and circumstances. We also kept each other updated through Slack and our group chat, so we could check in with each other mid-sprint and make sure everyone was on the same page.</p>
           </div>
         </div>
 
